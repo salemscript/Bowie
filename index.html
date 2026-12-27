@@ -11,9 +11,10 @@ body{margin:0;height:100vh;min-height:640px;display:flex;flex-direction:column;b
 #top{display:flex;justify-content:space-between;align-items:flex-start;padding:24px 32px 0}
 #clock{font-size:44px;font-weight:200;line-height:1;font-variant-numeric:tabular-nums}
 #date,#cal{color:var(--soft);margin-top:4px}
-#stage{flex:1;position:relative;min-height:300px;overflow:hidden}
-#bubble{position:absolute;left:50%;top:50%;translate:-50% -50%;width:300px;height:300px;cursor:pointer}
-.item{position:absolute;left:0;top:0;width:184px;padding:9px 14px;background:var(--raised);border:1px solid var(--line);border-radius:10px;font-size:13px;line-height:1.4}
+#stage{flex:1;position:relative;min-height:300px;cursor:pointer}
+#top,main{position:relative;z-index:10}
+#bubble{position:absolute;left:50%;top:50%;translate:-50% -50%;width:420px;height:420px;z-index:5;pointer-events:none}
+.item{position:absolute;left:0;top:0;width:184px;padding:9px 14px;background:#04070dcc;border:1px solid #2a4a86;border-radius:3px;box-shadow:0 0 18px #1b4fd033;font-size:13px;line-height:1.4}
 .item b{display:block;font-weight:500;color:var(--ice);font-variant-numeric:tabular-nums}
 .item span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 main{display:flex;flex-direction:column;width:min(680px,92vw);margin:0 auto;padding-bottom:20px}
@@ -28,7 +29,7 @@ button:hover{border-color:var(--ice)}
 #ask{display:none;align-items:center;gap:12px;padding:14px 16px;margin-bottom:12px;background:var(--raised);border-radius:8px}
 #ask span{flex:1}
 input{width:100%;margin-top:14px;padding:14px 16px;border:1px solid var(--line);border-radius:8px;background:var(--raised);color:inherit;font:inherit}
-@media(max-width:760px){.item{width:112px;padding:7px 10px;font-size:12px}#bubble{width:150px;height:150px}#top{padding:20px 16px 0}#top a{display:block;margin:8px 0 0;text-align:right}#tries button:last-child{display:none}}
+@media(max-width:760px){.item{width:112px;padding:7px 10px;font-size:12px}#bubble{width:330px;height:330px}#top{padding:20px 16px 0}#top a{display:block;margin:8px 0 0;text-align:right}#tries button:last-child{display:none}}
 a{color:var(--soft);margin-left:12px}a:hover{color:var(--text)}
 #tries{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}#tries button{font-size:13px;padding:5px 11px}
 #about{margin:14px 0 0;color:var(--soft);font-size:13px;text-align:center}
@@ -38,7 +39,7 @@ a{color:var(--soft);margin-left:12px}a:hover{color:var(--text)}
   <div><div id="clock"></div><div id="date"></div><div id="cal"></div></div>
   <div><button id="brief">Brief me</button> <button id="mic">Turn on voice</button> <a href="https://jackchobanian.com">Back to portfolio</a></div>
 </div>
-<div id="stage"><canvas id="bubble" width="520" height="520" role="img" aria-label="Bowie, a dark orb that lights up when you say or type Bowie"></canvas></div>
+<div id="stage"><canvas id="bubble" width="1000" height="1000" role="img" aria-label="Bowie, a globe of light that wakes up when you say or type Bowie"></canvas></div>
 <main>
   <div id="log" aria-live="polite"></div>
   <div id="ask"><span></span><button id="yes">Yes</button><button id="no">No</button></div>
@@ -98,66 +99,81 @@ let awakeUntil=0,lid=0,gx=0,gy=0,mx=0,my=0;
 function wake(ms=20000){awakeUntil=Math.max(awakeUntil,performance.now()+ms)}
 addEventListener('pointermove',e=>{const r=eye.getBoundingClientRect();
   mx=Math.max(-1,Math.min(1,(e.clientX-r.left-r.width/2)/500));my=Math.max(-1,Math.min(1,(e.clientY-r.top-r.height/2)/400))});
-eye.onclick=()=>{wake();box.focus()};
-// A black hole with light spiralling into it, drawn on the graphics chip.
-const gl=eye.getContext('webgl',{premultipliedAlpha:true});
-const FRAG=`precision highp float;
-uniform float t,open,energy;uniform vec2 gaze;
-float hash(vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
-float noise(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*f*(f*(f*6.-15.)+10.);
-  return mix(mix(mix(hash(i),hash(i+vec3(1,0,0)),f.x),mix(hash(i+vec3(0,1,0)),hash(i+vec3(1,1,0)),f.x),f.y),
-    mix(mix(hash(i+vec3(0,0,1)),hash(i+vec3(1,0,1)),f.x),mix(hash(i+vec3(0,1,1)),hash(i+vec3(1,1,1)),f.x),f.y),f.z);}
-float flow(vec3 p){return noise(p)*.68+noise(p*2.1+4.)*.32;}
+stage.onclick=()=>{wake();box.focus()};
+// Bowie's mind: a globe of linked points, with signals travelling along the links.
+const gl=eye.getContext('webgl',{premultipliedAlpha:true,antialias:true});
+const VERT=`attribute vec3 dir;attribute vec4 info; // info: radius, seed, place along link, kind
+uniform float t,open,energy,halo;uniform vec2 gaze;varying vec3 col;varying float kind;
+mat2 rot(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
 void main(){
-  vec2 p=(gl_FragCoord.xy/260.-1.)/mix(.62,.97,open);
-  float r=length(p);
-  if(r>1.){gl_FragColor=vec4(0);return;}
-  vec2 c=p-gaze*.05*(1.-r);float d=length(c)+1e-4;      // the hole drifts toward the pointer
-  float hole=mix(.10,.30,open)*(1.+.05*energy*sin(t*2.5));
-  float a=atan(c.y,c.x),depth=log(d);
-  float near=exp(-max(d-hole,0.)*4.6),fall=smoothstep(hole*.94,hole*1.4,d);
-  vec3 veils=vec3(0);
-  for(int i=0;i<3;i++){                                 // blue, red and white veils, each at its own pace
-    float k=float(i);
-    float spin=a-depth*(1.75+.3*k)-t*(.40-.07*k)+k*2.1;
-    vec2 ring=vec2(cos(spin),sin(spin));
-    float n=flow(vec3(ring*(.85+.2*k)+k*7.,depth*1.15+t*(.24+.05*k)));
-    float veil=smoothstep(.36,.74,n);
-    float fold=pow(1.-abs(2.*n-1.),9.);                 // bright crease where a veil folds
-    float v=veil*veil*1.15+fold*.38;
-    if(i==0)veils.x=v;else if(i==1)veils.y=v;else veils.z=v*.4;
-  }
-  // red and blue never mix to purple: they meet in white
-  float s2=a-depth*1.55-t*.30;                          // one broad colour sweep, not patches
-  float lean=sin(s2+1.1*(noise(vec3(cos(s2),sin(s2),depth+t*.15))-.5));
-  vec3 white=vec3(.93,.96,1.);
-  vec3 col=lean>0.?mix(white,vec3(.02,.24,1.),smoothstep(.0,.30,lean)):mix(white,vec3(1.,.03,.08),smoothstep(.0,.30,-lean));
-  col=mix(col,white,clamp(near*near*near*.75+pow(veils.z*2.2,3.)*.35,0.,.85));
-  float sheet=veils.x*.62+veils.y*.62+veils.z*.8;       // overlapping sheets with dark gaps between
-  float glow=(sheet*sheet*.9+sheet*.22)*(.5+near*1.7)+near*near*.5;
-  vec3 light=vec3(glow);
-  light*=fall*(.78+.34*cos(a-2.4+.3*sin(t*.2)));
-  light*=smoothstep(1.,.42,r)*mix(.07,1.,open)*(1.+.6*energy);
-  light=col*(1.-exp(-light*1.7));
-  gl_FragColor=vec4(light,max(smoothstep(1.,.62,r),max(light.r,max(light.g,light.b))));
+  float rad=info.x,seed=info.y,u=info.z;kind=info.w;
+  float swell=sin(dir.x*3.1+t*.7)+sin(dir.y*3.7-t*.6+1.)+sin(dir.z*3.3+t*.5+2.);
+  vec3 p=dir*rad*(1.+swell*(.028+.03*energy));
+  float turn=t*(rad>.8?.16:rad>.4?-.27:.55);
+  p.xz=rot(turn+gaze.x*.5)*p.xz;p.yz=rot(.38+gaze.y*.35)*p.yz;
+  p*=mix(.34,.80,open);
+  float persp=1./(1.55-p.z*.55),front=clamp(p.z*.62/mix(.34,.8,open)+.5,0.,1.);
+  gl_Position=vec4(p.xy*persp*1.35,0.,1.);
+  float lean=sin(dir.x*1.9+dir.y*1.3+rad*2.+t*.13)+.35;      // more blue than red, white where they meet
+  vec3 white=vec3(.86,.93,1.);
+  col=lean>0.?mix(white,vec3(.10,.42,1.),smoothstep(0.,.45,lean)):mix(white,vec3(1.,.10,.16),smoothstep(0.,.45,-lean));
+  float depth=mix(.30,1.,front*front),bright;
+  float signal=pow(max(0.,sin(6.2832*(u*.8-t*(.22+.12*fract(seed*7.))+seed))),14.);
+  if(kind<.5){                                               // points
+    float twinkle=.55+.45*sin(t*(1.+2.*fract(seed*5.))+seed*40.);
+    bright=halo>.5?.085+.10*twinkle*fract(seed*13.):1.1+1.3*twinkle*fract(seed*13.);
+    gl_PointSize=(halo>.5?6.5:1.)*(4.2+7.*pow(fract(seed*17.),3.)+energy*1.6)*persp*mix(1.,1.5,open);
+    if(rad<.4){col=mix(col,white,.7);bright*=.9;}
+  }else if(kind<1.5){bright=.52+signal*1.6;col=mix(col,white,signal*.6);gl_PointSize=1.;}
+  else{bright=.20+signal*2.2;bright*=sin(3.1416*u)*.6+.4;col=mix(col,white,signal*.55);gl_PointSize=1.;}
+  col*=bright*depth*mix(.22,1.,open)*(1.+.8*energy);
 }`;
-let uniform=null;
+const FRAG=`precision mediump float;varying vec3 col;varying float kind;
+void main(){vec3 c=col;
+  if(kind<.5){float d=length(gl_PointCoord-.5)*2.;c*=exp(-d*d*4.)*smoothstep(1.,.7,d)*1.7;}
+  gl_FragColor=vec4(c,max(c.r,max(c.g,c.b)));}`;
+let uniform=null,lineCount=0,pointCount=0;
 if(gl){
+  let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647; // same globe every visit
+  const points=[],lines=[],put=(to,d,...info)=>to.push(...d,...info);
+  for(const [count,rad,near] of [[620,1,.27],[170,.58,.46],[70,.2,.6]]){
+    const shell=[];
+    for(let i=0;i<count;i++){ // even spread, then nudged so it looks grown rather than plotted
+      const y=1-2*(i+.5)/count,a=i*2.39996,r=Math.sqrt(1-y*y),j=2.1/Math.sqrt(count);
+      const d=[Math.cos(a)*r+(rnd()-.5)*j,y+(rnd()-.5)*j,Math.sin(a)*r+(rnd()-.5)*j],l=Math.hypot(...d);
+      shell.push({d:d.map(v=>v/l),s:rnd()})}
+    shell.forEach((p,i)=>{
+      put(points,p.d,rad,p.s,0,0);let links=0;
+      for(let k=i+1;k<count&&links<3;k++){const q=shell[k];
+        if(Math.hypot(p.d[0]-q.d[0],p.d[1]-q.d[1],p.d[2]-q.d[2])<near*(.45+.55*rnd())&&rnd()<.75){
+          links++;put(lines,p.d,rad,p.s,0,1);put(lines,q.d,rad,p.s,1,1)}}});
+    if(rad===1)for(let n=0;n<46;n++){ // long arcs leaping between distant points
+      const a=shell[rnd()*count|0].d,b=shell[rnd()*count|0].d,dot=a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+      if(dot<-.5||dot>.75)continue;
+      const w=Math.acos(dot),s=rnd(),lift=.06+rnd()*.17,step=u=>{
+        const x=Math.sin((1-u)*w)/Math.sin(w),y=Math.sin(u*w)/Math.sin(w);
+        put(lines,a.map((v,i)=>v*x+b[i]*y),1+lift*Math.sin(Math.PI*u),s,u,2)};
+      for(let k=0;k<28;k++){step(k/28);step((k+1)/28)}}}
   const prog=gl.createProgram();
-  for(const [type,src] of [[gl.VERTEX_SHADER,'attribute vec2 p;void main(){gl_Position=vec4(p,0,1);}'],[gl.FRAGMENT_SHADER,FRAG]]){
+  for(const [type,src] of [[gl.VERTEX_SHADER,VERT],[gl.FRAGMENT_SHADER,FRAG]]){
     const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);gl.attachShader(prog,s);
     if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(s))}
   gl.linkProgram(prog);gl.useProgram(prog);
   gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
-  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
-  const at=gl.getAttribLocation(prog,'p');gl.enableVertexAttribArray(at);gl.vertexAttribPointer(at,2,gl.FLOAT,false,0,0);
-  uniform=Object.fromEntries(['t','open','energy','gaze'].map(n=>[n,gl.getUniformLocation(prog,n)]));
-}else eye.style.background='radial-gradient(closest-side,#000 80%,transparent)';
+  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([...lines,...points]),gl.STATIC_DRAW);
+  lineCount=lines.length/7;pointCount=points.length/7;
+  for(const [name,size,at] of [['dir',3,0],['info',4,12]]){
+    const a=gl.getAttribLocation(prog,name);gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,size,gl.FLOAT,false,28,at)}
+  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);
+  uniform=Object.fromEntries(['t','open','energy','gaze','halo'].map(n=>[n,gl.getUniformLocation(prog,n)]));
+}else eye.style.background='radial-gradient(closest-side,#0b2f86,transparent)';
 function drawEye(){
   if(!uniform)return;
   gl.uniform1f(uniform.t,phase+20);gl.uniform1f(uniform.open,lid*lid*(3-2*lid));
-  gl.uniform1f(uniform.energy,energy);gl.uniform2f(uniform.gaze,gx,-gy);
-  gl.drawArrays(gl.TRIANGLES,0,3)}
+  gl.uniform1f(uniform.energy,energy);gl.uniform2f(uniform.gaze,gx,gy);
+  gl.clear(gl.COLOR_BUFFER_BIT);
+  gl.uniform1f(uniform.halo,1);gl.drawArrays(gl.POINTS,lineCount,pointCount); // soft glow behind everything
+  gl.uniform1f(uniform.halo,0);gl.drawArrays(gl.LINES,0,lineCount);gl.drawArrays(gl.POINTS,lineCount,pointCount)}
 
 function frame(now){
   const dt=Math.min((now-last)/1000,.05);last=now;
@@ -172,7 +188,9 @@ function frame(now){
   const w=stage.clientWidth,h=stage.clientHeight,rx=Math.max(0,w/2-(w<=760?62:110)),ry=Math.max(0,h/2-40);
   items.forEach((el,i)=>{
     const a=angle+i/items.length*Math.PI*2-Math.PI/2;
-    el.style.transform=`translate(${w/2+Math.cos(a)*Math.min(rx,440)-el.offsetWidth/2}px,${h/2+Math.sin(a)*ry-el.offsetHeight/2}px)`});
+    const near=Math.sin(a)*.5+.5,size=.82+.2*near; // lower on the ring is closer to you
+    el.style.opacity=.62+.38*near;el.style.zIndex=near>.5?8:2;
+    el.style.transform=`translate(${w/2+Math.cos(a)*Math.min(rx,440)-el.offsetWidth/2}px,${h/2+Math.sin(a)*ry-el.offsetHeight/2}px) scale(${size})`});
   requestAnimationFrame(frame)}
 
 const reminded=new Set();
