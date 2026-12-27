@@ -38,8 +38,13 @@ form{display:flex;align-items:center;border:1px solid var(--line);border-radius:
 form:focus-within{border-color:#b8702f}
 input{flex:1;min-width:0;padding:15px 0;border:0;outline:0;background:none;color:inherit;font:inherit;font-size:16px}
 input:focus-visible{outline:0}
+#state{display:flex;justify-content:center;align-items:center;gap:9px;height:24px;margin-bottom:14px;color:var(--soft)}
+#state i{flex:none;width:9px;height:9px;border-radius:50%;border:1.5px solid var(--soft);transition:.3s}
+#state span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.on #state{color:var(--ice)}.on #state i{background:var(--ice);border-color:var(--ice);box-shadow:0 0 12px var(--ice)}
+.on form{border-color:#b8702f}
 ::placeholder{color:var(--soft);opacity:1}
-#mic[aria-pressed=true]{color:var(--ice)}
+#mic{padding:8px;margin-right:-10px;border-radius:50%}#mic[aria-pressed=true]{background:var(--ice);color:#1a0d04}
 #live{position:absolute;inset:auto 40px 32px;display:flex;justify-content:space-between;align-items:flex-end;pointer-events:none;z-index:9}
 #live div{width:min(220px,calc((100vw - 600px)/2 - 64px))}
 #live div:last-child{text-align:right}
@@ -63,6 +68,7 @@ input:focus-visible{outline:0}
   <div><p id="p-song" hidden><b>Now playing</b><span></span></p></div>
 </div>
 <main>
+  <div id="state"><i></i><span></span></div>
   <div id="log" aria-live="polite"></div>
   <div id="ask"><span></span><button id="yes">Yes</button><button id="no">No</button></div>
   <form><input id="said" aria-label="Message Bowie" placeholder="Message Bowie" autocomplete="off" autofocus><button id="mic" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3"/></svg></button></form>
@@ -133,11 +139,11 @@ stage.onclick=()=>{wake();box.focus()};
 // Bowie's mind: a globe of linked points, with signals travelling along the links.
 const gl=eye.getContext('webgl',{premultipliedAlpha:true,antialias:true});
 const VERT=`attribute vec3 dir;attribute vec4 info; // info: radius, seed, place along link, kind
-uniform float t,open,energy,halo;uniform vec2 gaze;varying vec3 col;varying float kind;
+uniform float t,open,energy,halo,level;uniform vec2 gaze;varying vec3 col;varying float kind;
 mat2 rot(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
 void main(){
   float rad=info.x,seed=info.y,u=info.z;kind=info.w;
-  vec3 p=dir*rad*(1.+.035*energy*sin(t*2.2)); // breathes evenly, so it stays a true circle
+  vec3 p=dir*rad*(1.+.02*energy*sin(t*2.2)+level*(rad>.8?.15:rad>.4?.38:.95)); // breathes evenly, so it stays a true circle
   float turn=t*(rad>.8?.16:rad>.4?-.27:.55);
   p.xz=rot(turn+gaze.x*.5)*p.xz;p.yz=rot(.38+gaze.y*.35)*p.yz;
   p*=mix(.34,.80,open);
@@ -151,11 +157,11 @@ void main(){
   if(kind<.5){                                               // points
     float twinkle=.55+.45*sin(t*(1.+2.*fract(seed*5.))+seed*40.);
     bright=halo>.5?.085+.10*twinkle*fract(seed*13.):1.1+1.3*twinkle*fract(seed*13.);
-    gl_PointSize=(halo>.5?6.5:1.)*(4.2+7.*pow(fract(seed*17.),3.)+energy*1.6)*persp*mix(1.,1.5,open);
+    gl_PointSize=(halo>.5?6.5:1.)*(4.2+7.*pow(fract(seed*17.),3.)+energy*1.6+level*5.)*persp*mix(1.,1.5,open);
     if(rad<.4){col=mix(col,white,.7);bright*=.9;}
   }else if(kind<1.5){bright=.52+signal*1.6;col=mix(col,white,signal*.6);gl_PointSize=1.;}
   else{bright=.20+signal*2.2;bright*=sin(3.1416*u)*.6+.4;col=mix(col,white,signal*.55);gl_PointSize=1.;}
-  col*=bright*depth*mix(.22,1.,open)*(1.+.8*energy);
+  col*=bright*depth*mix(.13,1.,open)*(1.+.8*energy+1.5*level);
 }`;
 const FRAG=`precision mediump float;varying vec3 col;varying float kind;
 void main(){vec3 c=col;
@@ -194,12 +200,12 @@ if(gl){
   for(const [name,size,at] of [['dir',3,0],['info',4,12]]){
     const a=gl.getAttribLocation(prog,name);gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,size,gl.FLOAT,false,28,at)}
   gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);
-  uniform=Object.fromEntries(['t','open','energy','gaze','halo'].map(n=>[n,gl.getUniformLocation(prog,n)]));
+  uniform=Object.fromEntries(['t','open','energy','gaze','halo','level'].map(n=>[n,gl.getUniformLocation(prog,n)]));
 }else eye.style.background='radial-gradient(closest-side,#8a1a0a,transparent)';
 function drawEye(){
   if(!uniform)return;
   gl.uniform1f(uniform.t,phase+20);gl.uniform1f(uniform.open,lid*lid*(3-2*lid));
-  gl.uniform1f(uniform.energy,energy);gl.uniform2f(uniform.gaze,gx,gy);
+  gl.uniform1f(uniform.energy,energy);gl.uniform1f(uniform.level,calm?0:level);gl.uniform2f(uniform.gaze,gx,gy);
   gl.clear(gl.COLOR_BUFFER_BIT);
   gl.uniform1f(uniform.halo,1);gl.drawArrays(gl.POINTS,lineCount,pointCount); // soft glow behind everything
   gl.uniform1f(uniform.halo,0);gl.drawArrays(gl.LINES,0,lineCount);gl.drawArrays(gl.POINTS,lineCount,pointCount)}
@@ -251,12 +257,38 @@ function drawBeams(now,w,h,spots){
     pen.fillStyle=`rgba(255,226,150,${force*Math.sin(Math.PI*u)})`;pen.beginPath();
     pen.arc(v*v*cx+2*v*u*bx+u*u*x,v*v*cy+2*v*u*by+u*u*y,lit?3.2:1.8,0,7);pen.fill()})}
 
+// How loud it is: the microphone while you talk, a pulse per word while Bowie talks
+let level=0,kick=0,meter=null,samples=null,micStream=null;
+async function startMeter(){
+  if(/Android|iPhone|iPad/i.test(navigator.userAgent)||!navigator.mediaDevices)return; // phones share one mic with speech recognition
+  try{
+    const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+    if(!listening){stream.getTracks().forEach(t=>t.stop());return}
+    unlock();micStream=stream;meter=audio.createAnalyser();meter.fftSize=1024;samples=new Uint8Array(1024);
+    audio.createMediaStreamSource(stream).connect(meter); // measured only, never recorded
+  }catch(e){}}
+function stopMeter(){if(micStream)micStream.getTracks().forEach(t=>t.stop());micStream=meter=null}
+function readLevel(dt){
+  let loud=0;
+  if(speaking){kick=Math.max(0,kick-dt*3.2);loud=kick}
+  else if(meter){meter.getByteTimeDomainData(samples);let sum=0;for(const v of samples)sum+=((v-128)/128)**2;
+    loud=Math.min(1,Math.max(0,Math.sqrt(sum/samples.length)-.012)*7)*(lid>.1?1:.45)}
+  level+=(loud-level)*(loud>level?.45:.12)}
+
+// One line that always says what he's doing
+let heard='',heardUntil=0,stateText='';
+function showState(on,now){
+  const text=now<heardUntil&&!busy&&!speaking?`"${heard}"`:busy?'Thinking':speaking?'Speaking':on?(listening?'On, listening':'On'):listening?'Asleep. Say "Bowie" to wake him':'Off. Click the mic or type "Bowie"';
+  document.body.classList.toggle('on',on);
+  if(text!==stateText){stateText=text;$('state').lastChild.textContent=text}}
+
 let wasAwake=false;
 function frame(now){
   const dt=Math.min((now-last)/1000,.05);last=now;
   const awake=busy||speaking||now<awakeUntil;
   const target=!awake?0:speaking?1:busy?.7:.2;
   if(awake!==wasAwake){wasAwake=awake;play(awake?'wake':'sleep')}
+  readLevel(dt);showState(awake,now);
   energy+=(target-energy)*.03;
   // opens in about a second, then takes 7 seconds to fall asleep
   lid=calm?(awake?1:0):awake?Math.min(1,lid+dt/1.1):Math.max(0,lid-dt/7);
@@ -272,7 +304,7 @@ function frame(now){
     const lit=now<el.freshUntil||(now<mentionedUntil&&mentioned.includes(el.title.toLowerCase()));
     el.classList.toggle('lit',lit);const ex=w/2-x,ey=h/2-y,cut=Math.min(1,el.offsetWidth/2*(.82+.2*near)/(Math.abs(ex)||1),el.offsetHeight/2*(.82+.2*near)/(Math.abs(ey)||1));
     spots.push({x:x+ex*cut,y:y+ey*cut,near,lit}); // stop at the card's edge
-    el.style.opacity=lit?1:.62+.38*near;el.style.zIndex=near>.5?8:2;
+    el.style.opacity=(lit?1:.62+.38*near)*(.35+.65*lid);el.style.zIndex=near>.5?8:2;
     el.style.transform=`translate(${w/2+Math.cos(a)*Math.min(rx,370)-el.offsetWidth/2}px,${h/2+Math.sin(a)*ry-el.offsetHeight/2}px) scale(${size})`});
   drawBeams(now,w,h,spots);
   requestAnimationFrame(frame)}
@@ -301,32 +333,41 @@ async function refresh(){
 const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
 // The extra spellings are how speech recognition often writes "Bo".
 const HEARD=/\b(?:bowie|bowi|bo|beau|bow|boe)\b[\s,.!?]*(.*)/i,TYPED=/^(?:hey\s+)?(?:bowie|bo)\b[\s,.!?]*(.*)/i;
-let ear,listening=false,speaking=false,busy=false,armed=0;
+const DISMISS=/^(?:go to sleep|sleep|stop|never ?mind|that's all|goodbye)[.!]?$/i;
+let ear,listening=false,speaking=false,busy=false;
 function hear(){if(listening&&!speaking&&!busy){try{ear.start()}catch(e){}}}
 function setVoice(on){listening=on;mic.title=on?'Turn off voice':'Turn on voice';mic.setAttribute('aria-label',mic.title);mic.setAttribute('aria-pressed',on)}
 setVoice(false);
 function speak(t){
   speaking=true;wake();
-  if(!listening){setTimeout(()=>speaking=false,1800);return}
+  if(!listening){kick=.6;setTimeout(()=>speaking=false,1800);return}
   const u=new SpeechSynthesisUtterance(t),v=speechSynthesis.getVoices();
   u.voice=v.find(x=>x.name.startsWith('Daniel'))||v.find(x=>x.lang==='en-GB')||null;
+  u.onstart=u.onboundary=()=>kick=.65+Math.random()*.35;
   ear.abort();u.onend=u.onerror=()=>{speaking=false;wake();hear()};speechSynthesis.speak(u);
 }
-function called(rest){wake();if(rest)send(rest);else{armed=Date.now()+10000;add('Yes?');speak('Yes?')}}
+function rest(){awakeUntil=0;log.replaceChildren()}
+function called(words){wake();if(DISMISS.test(words))rest();else if(words)send(words);else{add('Yes?');speak('Yes?')}}
 mic.onclick=()=>{
   if(!Recognition){add('Voice needs Google Chrome.');return}
-  if(listening){setVoice(false);ear.abort();speechSynthesis.cancel();speaking=false;return}
+  if(!window.isSecureContext){add('Voice needs the secure address. Open this page with https:// at the start.');return}
+  if(listening){setVoice(false);stopMeter();ear.abort();speechSynthesis.cancel();speaking=false;rest();return}
   ear=new Recognition();ear.lang='en-US';ear.interimResults=true;
   ear.onresult=e=>{
     const r=e.results[e.results.length-1],said=r[0].transcript.trim(),m=said.match(HEARD);
+    if(busy||speaking)return;
+    const awake=performance.now()<awakeUntil;
     if(m)wake();
-    if(!r.isFinal||busy||speaking)return;
+    if(m||awake){heard=said;heardUntil=performance.now()+1800;wake()}
+    if(!r.isFinal)return;
     if(m)called(m[1].replace(/[.?!]$/,''));
-    else if(Date.now()<armed){armed=0;send(said)}
+    else if(awake)called(said); // no need to repeat his name while he's on
   };
-  ear.onerror=e=>{if(e.error==='not-allowed'){setVoice(false);add('Allow the microphone, then try again.')}};
+  ear.onerror=e=>{
+    const why={'not-allowed':'The microphone is blocked. Allow it in the address bar, then click the mic again.','service-not-allowed':'This browser does not allow speech recognition. Try Google Chrome.','audio-capture':'No microphone found. Check your sound settings.',network:'Speech recognition needs an internet connection.'}[e.error];
+    if(why){setVoice(false);stopMeter();awakeUntil=0;add(why)}};
   ear.onend=()=>setTimeout(hear,300);
-  setVoice(true);hear();add('Say "Bowie" or "Bo" to wake me. Your browser may send audio to its speech service.');
+  setVoice(true);hear();startMeter();wake();log.replaceChildren();add('I\'m listening. Say "go to sleep" when you\'re done. Your browser may send audio to its speech service.');
 };
 
 function approve(question){
@@ -350,11 +391,11 @@ async function send(text){
   busy=false;document.body.classList.remove('busy');
   if(reply)speak(reply);hear();refresh();
 }
-document.querySelector('form').onsubmit=e=>{e.preventDefault();{const t=box.value.trim(),m=t.match(TYPED);if(m){box.value='';called(m[1])}else send(t)}};
+document.querySelector('form').onsubmit=e=>{e.preventDefault();{const t=box.value.trim(),m=t.match(TYPED);if(m||DISMISS.test(t)){box.value='';called(m?m[1]:t)}else send(t)}};
 document.querySelectorAll('#tries button').forEach(b=>b.onclick=()=>send(b.textContent));
 $('brief').onclick=()=>send('Brief me');
 const h=new Date().getHours();
-add((h<12?'Good morning.':h<18?'Good afternoon.':'Good evening.')+' Say or type "Bowie" to wake me.');
+add((h<12?'Good morning.':h<18?'Good afternoon.':'Good evening.')+'');
 requestAnimationFrame(frame);tick();setInterval(tick,1000);setInterval(countdown,15000);readPanels();setInterval(readPanels,10000);refresh();setInterval(refresh,60000);
 </script>
 </body>
