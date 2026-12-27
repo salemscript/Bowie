@@ -5,61 +5,69 @@
 <title>Bowie, a personal assistant (demo)</title>
 <meta name="description" content="An interactive demo of Bowie, a personal assistant for notes, calendar and Mac controls.">
 <style>
-:root{--ink:#050202;--raised:#120706;--line:#40170f;--text:#ffe3a3;--soft:#d0694a;--ice:#ffb03b}
+:root{--ink:#050303;--text:#f6e6c8;--soft:#a98f73;--line:#33211a;--ice:#ffb347}
 *{box-sizing:border-box}
-body{margin:0;height:100vh;min-height:640px;display:flex;flex-direction:column;background:var(--ink);color:var(--text);font:15px/1.55 "Avenir Next",system-ui,sans-serif}
-#top{display:flex;justify-content:space-between;align-items:flex-start;padding:24px 32px 0}
-#clock{font-size:44px;font-weight:200;line-height:1;font-variant-numeric:tabular-nums}
-#date,#cal{color:var(--soft);margin-top:4px}
-#stage{flex:1;position:relative;min-height:300px;cursor:pointer}
+body{margin:0;height:100vh;height:100dvh;min-height:600px;display:flex;flex-direction:column;background:var(--ink);color:var(--text);font:15px/1.5 "Avenir Next",system-ui,sans-serif}
 #top,main{position:relative;z-index:10}
+#top{display:flex;justify-content:space-between;align-items:flex-start;padding:32px 40px 0}
+#clock{font-size:32px;font-weight:300;line-height:1.1;font-variant-numeric:tabular-nums}
+#date,#cal{color:var(--soft)}
+#date{margin-top:2px}
+nav{display:flex;align-items:center;gap:22px}
+button,a{font:inherit;color:var(--soft);background:none;border:0;padding:4px 0;text-decoration:none;cursor:pointer;transition:color .2s}
+button:hover,a:hover{color:var(--text)}
+button svg{display:block;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#mute .off,#mute.muted .on{display:none}#mute.muted .off{display:inline}
+:focus-visible{outline:2px solid var(--ice);outline-offset:4px;border-radius:4px}
+#stage{flex:1;position:relative;min-height:280px;cursor:pointer}
 #bubble{position:absolute;left:50%;top:50%;translate:-50% -50%;width:230px;height:230px;z-index:5;pointer-events:none}
-.item{position:absolute;left:0;top:0;width:184px;padding:9px 14px;background:#0d0403cc;border:1px solid #8a2a18;border-radius:3px;box-shadow:0 0 18px #ff3a1a2e;font-size:13px;line-height:1.4}
-.item b{display:block;font-weight:500;color:var(--ice);font-variant-numeric:tabular-nums}
-.item span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-main{display:flex;flex-direction:column;width:min(680px,92vw);margin:0 auto;padding-bottom:20px}
-header{display:flex;justify-content:space-between;align-items:center;gap:12px}
-header span{color:var(--soft)}
-button{font:inherit;color:var(--text);background:none;border:1px solid var(--line);border-radius:6px;padding:7px 14px;cursor:pointer}
-button:hover{border-color:var(--ice)}
-:focus-visible{outline:2px solid var(--ice);outline-offset:2px}
-#log{height:104px;overflow-y:auto;white-space:pre-wrap;margin:0 0 12px;text-align:center}
-#log p{margin:0 0 10px;font-size:18px;font-weight:300}
-#log p.you{font-size:14px;color:var(--soft);margin-bottom:2px}
-#ask{display:none;align-items:center;gap:12px;padding:14px 16px;margin-bottom:12px;background:var(--raised);border-radius:8px}
-#ask span{flex:1}
-input{width:100%;margin-top:14px;padding:14px 16px;border:1px solid var(--line);border-radius:8px;background:var(--raised);color:inherit;font:inherit}
-@media(max-width:760px){.item{width:112px;padding:7px 10px;font-size:12px}#bubble{width:180px;height:180px}#top{padding:20px 16px 0}#top a{display:block;margin:8px 0 0;text-align:right}#tries button:last-child{display:none}}
-a{color:var(--soft);margin-left:12px}a:hover{color:var(--text)}
-#tries{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}#tries button{font-size:13px;padding:5px 11px}
-#about{margin:14px 0 0;color:var(--soft);font-size:13px;text-align:center}
 #threads{position:absolute;inset:0;width:100%;height:100%;z-index:4;pointer-events:none}
-.item.lit{border-color:#ffb03b;box-shadow:0 0 26px #ff4a1f99}
-#live{position:absolute;inset:auto 32px 28px;display:flex;justify-content:space-between;pointer-events:none;z-index:9}
-#live div{display:grid;gap:16px;width:min(200px,calc((100vw - 680px)/2 - 50px))}
+.item{position:absolute;left:0;top:0;width:max-content;max-width:190px;padding:6px 10px;font-size:15px;line-height:1.35;text-align:center;transition:color .4s}
+.item b{display:block;font-weight:400;font-size:13px;color:var(--soft);font-variant-numeric:tabular-nums;transition:color .4s}
+.item span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item.lit b{color:var(--ice)}.item.lit span{color:#fff6e2}
+main{width:min(600px,90vw);margin:0 auto;padding-bottom:32px}
+#log{min-height:84px;max-height:200px;overflow-y:auto;white-space:pre-wrap;text-align:center;margin-bottom:16px}
+#log p{margin:0;font-size:20px;font-weight:300;line-height:1.45;text-wrap:balance}
+#log p.you{font-size:15px;color:var(--soft);margin-bottom:4px}
+#ask{display:none;align-items:center;gap:20px;margin-bottom:16px}
+#ask span{flex:1}
+#ask button{padding:8px 20px;border-radius:20px;border:1px solid var(--line);color:var(--text)}
+#ask #yes{background:var(--ice);border-color:var(--ice);color:#1a0d04}
+form{display:flex;align-items:center;border:1px solid var(--line);border-radius:28px;padding:0 20px;transition:border-color .2s}
+form:focus-within{border-color:#b8702f}
+input{flex:1;min-width:0;padding:15px 0;border:0;outline:0;background:none;color:inherit;font:inherit;font-size:16px}
+input:focus-visible{outline:0}
+::placeholder{color:var(--soft);opacity:1}
+#mic[aria-pressed=true]{color:var(--ice)}
+#live{position:absolute;inset:auto 40px 32px;display:flex;justify-content:space-between;align-items:flex-end;pointer-events:none;z-index:9}
+#live div{width:min(220px,calc((100vw - 600px)/2 - 64px))}
 #live div:last-child{text-align:right}
-#live p{margin:0;font-size:15px;line-height:1.35;overflow:hidden;text-overflow:ellipsis}
-#live p b{display:block;font-weight:400;font-size:13px;color:var(--soft)}
-@media(max-width:1080px){#live{position:static;justify-content:center;gap:28px;padding:0 16px 10px}#live div{display:flex;gap:28px;width:auto}#live p{font-size:13px}#live p b{font-size:12px}}
-@media(max-width:760px){#live [data-extra]{display:none}}
-::placeholder{color:#b9583d;opacity:1}
+#live p{margin:0;line-height:1.4;overflow:hidden;text-overflow:ellipsis}
+#live b{display:block;font-weight:400;font-size:13px;color:var(--soft)}
+#sky{display:flex;gap:14px;color:var(--soft)}#sky p{margin:0}#sky b{display:none}#p-battery b{display:inline;font-weight:400;font-size:15px;margin-right:5px}
+#tries{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 24px;margin-top:14px}#tries button{font-size:14px}
+#about{margin:14px 0 0;color:var(--soft);font-size:13px;text-align:center}
+@media(max-width:1080px){#live{position:static;justify-content:center;padding:0 16px 14px}#live div{width:auto}#live div:last-child{display:none}#live div,#live p{text-align:center}}
+@media(max-width:760px){#live{display:none}#top{padding:20px 20px 0}nav{gap:16px}.item{max-width:120px;font-size:13px}.item b{font-size:12px}#bubble{width:180px;height:180px}main{padding-bottom:20px}#log p{font-size:18px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <body>
 <div id="top">
-  <div><div id="clock"></div><div id="date"></div><div id="cal"></div></div>
-  <div><button id="mute">Sounds on</button> <button id="brief">Brief me</button> <button id="mic">Turn on voice</button> <a href="https://jackchobanian.com">Back to portfolio</a></div>
+  <div><div id="clock"></div><div id="date"></div><div id="sky"><p id="p-weather" hidden><b>Weather</b><span></span></p><p id="p-battery" hidden><b>Battery</b><span></span></p></div><div id="cal"></div></div>
+  <nav><button id="brief">Brief me</button><button id="mute"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.500z"/><path class="on" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/><path class="off" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button><a href="https://jackchobanian.com">Portfolio</a></nav>
 </div>
 <div id="stage"><canvas id="threads" aria-hidden="true"></canvas><canvas id="bubble" width="560" height="560" role="img" aria-label="Bowie, a globe of light that wakes up when you say or type Bowie"></canvas></div>
 <div id="live">
-  <div><p id="p-weather" hidden><b>Weather</b><span></span></p><p id="p-battery" data-extra hidden><b>Battery</b><span></span></p></div>
-  <div><p id="p-song" data-extra hidden><b>Now playing</b><span></span></p><p id="p-next" hidden><b>Next up</b><span></span></p></div>
+  <div><p id="p-next" hidden><b>Next up</b><span></span></p></div>
+  <div><p id="p-song" hidden><b>Now playing</b><span></span></p></div>
 </div>
 <main>
   <div id="log" aria-live="polite"></div>
   <div id="ask"><span></span><button id="yes">Yes</button><button id="no">No</button></div>
-  <div id="tries"><button>What's on today?</button><button>Schedule dentist tomorrow at 3pm</button><button>Remember to call grandma</button><button>Study mode</button></div>
-  <form><input id="said" aria-label="Message Bowie" placeholder="Message Bowie" autocomplete="off" autofocus></form>
-  <p id="about">This demo uses sample data and scripted replies. If you turn on voice, your browser may send audio to its speech service. The full version runs on a Mac with Python, the Claude API, Google Calendar and Google Docs.</p>
+  <form><input id="said" aria-label="Message Bowie" placeholder="Message Bowie" autocomplete="off" autofocus><button id="mic" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3"/></svg></button></form>
+  <div id="tries"><button>What's on today?</button><button>Schedule dentist tomorrow at 3pm</button><button>Study mode</button></div>
+  <p id="about">Demo with sample data and scripted replies. The full version runs on a Mac.</p>
 </main>
 <script>
 const $=id=>document.getElementById(id),log=$('log'),box=$('said'),mic=$('mic');
@@ -95,7 +103,9 @@ async function post(u,d={}){
   if(u==='/pending')return {question:demo.question};
   if(u==='/answer'){demo.question=null;demo.answer(d.ok);return {}}
   return {events:demo.events,notes:demo.notes}}
-function add(t,c){const p=document.createElement('p');p.textContent=t;p.className=c||'';log.append(p);log.scrollTop=log.scrollHeight}
+function add(t,c){ // only the latest exchange stays on screen
+  if(c)log.replaceChildren();else while(log.children.length>1)log.firstChild.remove();
+  const p=document.createElement('p');p.textContent=t;p.className=c||'';log.append(p);log.scrollTop=0}
 
 function tick(){const n=new Date();
   $('clock').textContent=n.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}).replace(/\s?[AP]M/i,'');
@@ -220,7 +230,7 @@ const SOUNDS={wake:()=>{tone(392,0,.5,.05);tone(587,.09,.6,.05);tone(880,.18,.9,
   done:()=>{tone(784,0,.35,.035);tone(587,.1,.6,.035)},
   sleep:()=>tone(330,0,1.6,.03,.5)};
 function play(name){if(audio&&!muted)SOUNDS[name]()}
-function showMute(){$('mute').textContent=muted?'Sounds off':'Sounds on'}
+function showMute(){const b=$('mute');b.classList.toggle('muted',muted);b.title=muted?'Turn on sounds':'Mute sounds';b.setAttribute('aria-label',b.title)}
 $('mute').onclick=()=>{muted=!muted;try{localStorage.setItem('bowie-muted',muted?'1':'0')}catch(e){}showMute();play('done')};showMute();
 
 // Beams from the globe to each card. They light up when Bowie mentions one.
@@ -233,7 +243,7 @@ function drawBeams(now,w,h,spots){
   pen.setTransform(k,0,0,k,0,0);pen.clearRect(0,0,w,h);
   const cx=w/2,cy=h/2;
   spots.forEach(({x,y,near,lit},i)=>{
-    const force=(lit?.95:.10+.22*near)*(.25+.75*lid),bx=(cx+x)/2+(y-cy)*.22,by=(cy+y)/2-(x-cx)*.10;
+    const force=(lit?.9:.07+.13*near)*(.25+.75*lid),bx=(cx+x)/2+(y-cy)*.22,by=(cy+y)/2-(x-cx)*.10;
     const g=pen.createLinearGradient(cx,cy,x,y);
     g.addColorStop(0,'rgba(255,60,25,0)');g.addColorStop(.35,`rgba(255,60,25,${force})`);g.addColorStop(1,`rgba(255,176,59,${force})`);
     pen.strokeStyle=g;pen.lineWidth=lit?2:1;pen.beginPath();pen.moveTo(cx,cy);pen.quadraticCurveTo(bx,by,x,y);pen.stroke();
@@ -258,12 +268,12 @@ function frame(now){
   items.forEach((el,i)=>{
     const a=angle+i/items.length*Math.PI*2-Math.PI/2;
     const near=Math.sin(a)*.5+.5,size=.82+.2*near; // lower on the ring is closer to you
-    const x=w/2+Math.cos(a)*Math.min(rx,440),y=h/2+Math.sin(a)*ry;
+    const x=w/2+Math.cos(a)*Math.min(rx,370),y=h/2+Math.sin(a)*ry;
     const lit=now<el.freshUntil||(now<mentionedUntil&&mentioned.includes(el.title.toLowerCase()));
     el.classList.toggle('lit',lit);const ex=w/2-x,ey=h/2-y,cut=Math.min(1,el.offsetWidth/2*(.82+.2*near)/(Math.abs(ex)||1),el.offsetHeight/2*(.82+.2*near)/(Math.abs(ey)||1));
     spots.push({x:x+ex*cut,y:y+ey*cut,near,lit}); // stop at the card's edge
     el.style.opacity=lit?1:.62+.38*near;el.style.zIndex=near>.5?8:2;
-    el.style.transform=`translate(${w/2+Math.cos(a)*Math.min(rx,440)-el.offsetWidth/2}px,${h/2+Math.sin(a)*ry-el.offsetHeight/2}px) scale(${size})`});
+    el.style.transform=`translate(${w/2+Math.cos(a)*Math.min(rx,370)-el.offsetWidth/2}px,${h/2+Math.sin(a)*ry-el.offsetHeight/2}px) scale(${size})`});
   drawBeams(now,w,h,spots);
   requestAnimationFrame(frame)}
 
@@ -275,7 +285,7 @@ function label(s){
 async function refresh(){
   try{
     const s=await post('/status');
-    $('cal').textContent='Demo with sample data';
+    $('cal').textContent='';
     nextEvent=s.events.find(([w])=>w.length>10&&new Date(w)>Date.now())||null;countdown();
     const rows=[...s.events.slice(0,5).map(([w,t])=>[label(w),t]),...s.notes.slice(0,3).map(n=>['Note',n])];
     if(innerWidth<=760)rows.splice(0,rows.length,...rows.filter(r=>r[0]!=='Note').slice(0,2),...rows.filter(r=>r[0]==='Note').slice(0,2));
@@ -293,7 +303,8 @@ const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
 const HEARD=/\b(?:bowie|bowi|bo|beau|bow|boe)\b[\s,.!?]*(.*)/i,TYPED=/^(?:hey\s+)?(?:bowie|bo)\b[\s,.!?]*(.*)/i;
 let ear,listening=false,speaking=false,busy=false,armed=0;
 function hear(){if(listening&&!speaking&&!busy){try{ear.start()}catch(e){}}}
-function setVoice(on){listening=on;mic.textContent=on?'Turn off voice':'Turn on voice'}
+function setVoice(on){listening=on;mic.title=on?'Turn off voice':'Turn on voice';mic.setAttribute('aria-label',mic.title);mic.setAttribute('aria-pressed',on)}
+setVoice(false);
 function speak(t){
   speaking=true;wake();
   if(!listening){setTimeout(()=>speaking=false,1800);return}
@@ -315,7 +326,7 @@ mic.onclick=()=>{
   };
   ear.onerror=e=>{if(e.error==='not-allowed'){setVoice(false);add('Allow the microphone, then try again.')}};
   ear.onend=()=>setTimeout(hear,300);
-  setVoice(true);hear();add('Say "Bowie" or "Bo" to wake me.');
+  setVoice(true);hear();add('Say "Bowie" or "Bo" to wake me. Your browser may send audio to its speech service.');
 };
 
 function approve(question){
