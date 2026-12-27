@@ -73,7 +73,7 @@ input:focus-visible{outline:0}
   <div id="log" aria-live="polite"></div>
   <div id="ask"><span></span><button id="yes">Yes</button><button id="no">No</button></div>
   <form><input id="said" aria-label="Message Bowie" placeholder="Message Bowie" autocomplete="off" autofocus><button id="mic" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3"/></svg></button></form>
-  <div id="tries"><button>What's on today?</button><button>Schedule dentist tomorrow at 3pm</button><button>Study mode</button></div>
+  <div id="tries"><button>What's on today?</button><button>Schedule office hours tomorrow at 3pm</button><button>Study mode</button></div>
   <p id="about">Demo with sample data and scripted replies. The full version runs on a Mac.</p>
 </main>
 <script>
@@ -81,7 +81,7 @@ const $=id=>document.getElementById(id),log=$('log'),box=$('said'),mic=$('mic');
 // Stand-in for the real Bowie server. Nothing here leaves the page.
 const at=(days,h,m=0)=>{const d=new Date();d.setDate(d.getDate()+days);d.setHours(h,m,0,0);return d.toISOString()};
 const soon=h=>new Date(Math.ceil(Date.now()/36e5+h)*36e5).toISOString();
-const demo={events:[[soon(1),'Study group'],[at(1,10),'Design review'],[at(1,18,30),'Dinner with Sam']],notes:['Idea: plant tracker app','Spare key is in the blue drawer'],question:null,answer:null,panels:{weather:'68° Clear',battery:'82%',song:null}};
+const demo={events:[[soon(1),'Study group'],[at(1,10),'Tutoring'],[at(1,14),'Gym'],[at(1,18,30),'Family dinner'],[at(2,23,59),'Thermo homework due']],notes:['Rerun chiller sim','Email lab partner','Idea: phone app'],question:null,answer:null,panels:{weather:'68° Clear',battery:'82%',song:null}};
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 async function reply(said){
   await wait(900);
@@ -97,8 +97,9 @@ async function reply(said){
     return 'Done. It is on the calendar.'}
   if(m=t.match(/^remember (?:to )?(.+)$/i)){demo.notes.unshift(m[1][0].toUpperCase()+m[1].slice(1));return 'Noted.'}
   if(/weather|battery/i.test(t))return `It is ${demo.panels.weather}, and the battery is at ${demo.panels.battery}. Both are sample values.`;
-  if(/^schedule\b/i.test(t))return 'In this demo, try "Schedule dentist tomorrow at 3pm".';
-  if(/brief|today|calendar|coming up/i.test(t))return 'Coming up: '+demo.events.map(([w,n])=>`${n}, ${label(w)}`).join('; ')+'.';
+  if(/^schedule\b/i.test(t))return 'In this demo, try "Schedule office hours tomorrow at 3pm".';
+  if(/brief|today|calendar|coming up/i.test(t)){const [a,...rest]=demo.events,more=rest.slice(0,2).map(([w,n])=>`${n}, ${label(w)}`).join(', then ');
+    return `Next is ${a[1]}, ${label(a[0])}. After that, ${more}.`+(rest.length>2?` Plus ${rest.length-2} more.`:'')}
   if(/notes?$/i.test(t))return 'Your notes: '+demo.notes.join('; ')+'.';
   if(/^study mode$/i.test(t)){demo.panels.song='Focus playlist';readPanels();return 'Study mode is on. On a Mac, I would open your apps, lower the volume and start this playlist.'}
   if(/^good ?night$/i.test(t)){demo.panels.song=null;readPanels();return 'Good night. On a Mac, I would pause the music and mute the sound.'}
