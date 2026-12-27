@@ -12,7 +12,7 @@ body{margin:0;height:100vh;min-height:640px;display:flex;flex-direction:column;b
 #clock{font-size:44px;font-weight:200;line-height:1;font-variant-numeric:tabular-nums}
 #date,#cal{color:var(--soft);margin-top:4px}
 #stage{flex:1;position:relative;min-height:300px;overflow:hidden}
-#bubble{position:absolute;left:50%;top:50%;translate:-50% -50%;width:236px;height:236px;cursor:pointer}
+#bubble{position:absolute;left:50%;top:50%;translate:-50% -50%;width:300px;height:300px;cursor:pointer}
 .item{position:absolute;left:0;top:0;width:184px;padding:9px 14px;background:var(--raised);border:1px solid var(--line);border-radius:10px;font-size:13px;line-height:1.4}
 .item b{display:block;font-weight:500;color:var(--ice);font-variant-numeric:tabular-nums}
 .item span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -38,7 +38,7 @@ a{color:var(--soft);margin-left:12px}a:hover{color:var(--text)}
   <div><div id="clock"></div><div id="date"></div><div id="cal"></div></div>
   <div><button id="brief">Brief me</button> <button id="mic">Turn on voice</button> <a href="https://jackchobanian.com">Back to portfolio</a></div>
 </div>
-<div id="stage"><canvas id="bubble" width="520" height="520" role="img" aria-label="Bowie's camera eye, which opens when you say or type Bowie"></canvas></div>
+<div id="stage"><canvas id="bubble" width="520" height="520" role="img" aria-label="Bowie, a dark orb that lights up when you say or type Bowie"></canvas></div>
 <main>
   <div id="log" aria-live="polite"></div>
   <div id="ask"><span></span><button id="yes">Yes</button><button id="no">No</button></div>
@@ -82,7 +82,7 @@ function tick(){const n=new Date();
   $('clock').textContent=n.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}).replace(/\s?[AP]M/i,'');
   $('date').textContent=n.toLocaleDateString([],{weekday:'long',month:'long',day:'numeric'})}
 
-const stage=$('stage');let ctx=$('bubble').getContext('2d');
+const stage=$('stage');
 let items=[],angle=0,phase=0,energy=0,last=0,hovering=false;
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 function orbit(rows){
@@ -99,64 +99,55 @@ function wake(ms=20000){awakeUntil=Math.max(awakeUntil,performance.now()+ms)}
 addEventListener('pointermove',e=>{const r=eye.getBoundingClientRect();
   mx=Math.max(-1,Math.min(1,(e.clientX-r.left-r.width/2)/500));my=Math.max(-1,Math.min(1,(e.clientY-r.top-r.height/2)/400))});
 eye.onclick=()=>{wake();box.focus()};
-const TAU=Math.PI*2;
-function disc(x,y,r,fill){ctx.fillStyle=fill;ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fill()}
-function glow(x,y,r,...stops){const g=ctx.createRadialGradient(x,y,0,x,y,r);stops.forEach(([o,c])=>g.addColorStop(o,c));return g}
-function metal(turn,...tones){const g=ctx.createConicGradient(turn,0,0);[...tones,tones[0]].forEach((c,i,l)=>g.addColorStop(i/(l.length-1),c));return g}
-function shell(r,fill){ // eight-sided body with softened corners
-  ctx.beginPath();
-  for(let i=0;i<8;i++){const a=(i+.5)/8*TAU,b=(i+1.5)/8*TAU,c=(i+2.5)/8*TAU,k=.2;
-    const ax=Math.cos(a)*r,ay=Math.sin(a)*r,bx=Math.cos(b)*r,by=Math.sin(b)*r;
-    ctx.lineTo(ax+(bx-ax)*k,ay+(by-ay)*k);ctx.lineTo(bx-(bx-ax)*k,by-(by-ay)*k);
-    ctx.quadraticCurveTo(bx,by,bx+(Math.cos(c)*r-bx)*k,by+(Math.sin(c)*r-by)*k)}
-  ctx.closePath();ctx.fillStyle=fill;ctx.fill()}
-function drawBody(){
-  shell(236,metal(.4,'#59626b','#23292f','#3d454d','#8a949d','#30373e','#1b2025','#454e57','#2a3037'));
-  shell(231,metal(.4,'#30363c','#1d2227','#282e34','#3b434a','#22272c','#15191d','#2b3137','#1f2429'));
-  // fine turned-metal grooves
-  for(let r=212;r>172;r-=2){ctx.strokeStyle=r%4?'#ffffff0a':'#00000030';ctx.lineWidth=1;ctx.beginPath();ctx.arc(0,0,r,0,TAU);ctx.stroke()}
-  for(let i=0;i<4;i++){const a=(i+.5)/4*TAU,x=Math.cos(a)*204,y=Math.sin(a)*204; // recessed screws
-    disc(x,y,8,'#0a0d10');disc(x,y+.8,6.4,glow(x-2,y-2,9,[0,'#79838c'],[1,'#2b3238']));
-    ctx.strokeStyle='#0c0f12';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x-4,y-2.5);ctx.lineTo(x+4,y+2.5);ctx.stroke()}
-  disc(0,0,174,'#07090b');
-  disc(0,0,171,metal(1.1,'#9aa5ae','#3a424a','#6b757e','#2a3036','#848f98','#333b42','#5a646d','#23292e'));
-  disc(0,0,160,metal(2.6,'#2c333a','#4d5760','#1a1f24','#3a424a','#20262b'));
-  disc(0,0,148,glow(0,0,148,[.86,'#020304'],[1,'#12171c']))}
-const housing=document.createElement('canvas');housing.width=housing.height=520;
-{const real=ctx;ctx=housing.getContext('2d');ctx.translate(260,260);drawBody();ctx=real} // drawn once
+// A black hole with light spiralling into it, drawn on the graphics chip.
+const gl=eye.getContext('webgl',{premultipliedAlpha:true});
+const FRAG=`precision highp float;
+uniform float t,open,energy;uniform vec2 gaze;
+float hash(vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+float noise(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*f*(f*(f*6.-15.)+10.);
+  return mix(mix(mix(hash(i),hash(i+vec3(1,0,0)),f.x),mix(hash(i+vec3(0,1,0)),hash(i+vec3(1,1,0)),f.x),f.y),
+    mix(mix(hash(i+vec3(0,0,1)),hash(i+vec3(1,0,1)),f.x),mix(hash(i+vec3(0,1,1)),hash(i+vec3(1,1,1)),f.x),f.y),f.z);}
+float flow(vec3 p){return noise(p)*.68+noise(p*2.1+4.)*.32;}
+void main(){
+  vec2 p=(gl_FragCoord.xy/260.-1.)/mix(.62,.97,open);
+  float r=length(p);
+  if(r>1.){gl_FragColor=vec4(0);return;}
+  vec2 c=p-gaze*.05*(1.-r);float d=length(c)+1e-4;      // the hole drifts toward the pointer
+  float hole=mix(.10,.30,open)*(1.+.05*energy*sin(t*2.5));
+  float a=atan(c.y,c.x),depth=log(d);
+  float spin=a-depth*2.3-t*.42;                         // spiral that winds tighter near the hole
+  vec2 ring=vec2(cos(spin),sin(spin));
+  float n=flow(vec3(ring*1.25,depth*1.5+t*.30));        // light drawn inward
+  float m=flow(vec3(ring.yx*1.9+5.,depth*2.4+t*.42));
+  float silk=smoothstep(.34,.80,n);silk*=silk;
+  float strand=pow(1.-abs(2.*m-1.),7.)*(.35+silk);
+  float near=exp(-max(d-hole,0.)*4.2),fall=smoothstep(hole*.94,hole*1.45,d);
+  float side=.72+.42*cos(a-2.4+.3*sin(t*.2));           // brighter where it sweeps toward you
+  vec3 col=mix(vec3(.05,.20,.95),vec3(.08,.66,1.),smoothstep(.3,.75,m));
+  col=mix(col,vec3(.40,.22,1.),.55*smoothstep(.45,.8,noise(vec3(ring*.9+9.,t*.12))));
+  col=mix(col,vec3(.72,.90,1.),near*.45);
+  vec3 light=col*(silk*1.25+strand*.8+near*.75)*fall*side*(.35+near*1.5);
+  light*=smoothstep(1.,.45,r)*mix(.07,1.,open)*(1.+.7*energy);
+  light=1.-exp(-light*1.7);
+  gl_FragColor=vec4(light,max(smoothstep(1.,.62,r),max(light.r,max(light.g,light.b))));
+}`;
+let uniform=null;
+if(gl){
+  const prog=gl.createProgram();
+  for(const [type,src] of [[gl.VERTEX_SHADER,'attribute vec2 p;void main(){gl_Position=vec4(p,0,1);}'],[gl.FRAGMENT_SHADER,FRAG]]){
+    const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);gl.attachShader(prog,s);
+    if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(s))}
+  gl.linkProgram(prog);gl.useProgram(prog);
+  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+  const at=gl.getAttribLocation(prog,'p');gl.enableVertexAttribArray(at);gl.vertexAttribPointer(at,2,gl.FLOAT,false,0,0);
+  uniform=Object.fromEntries(['t','open','energy','gaze'].map(n=>[n,gl.getUniformLocation(prog,n)]));
+}else eye.style.background='radial-gradient(closest-side,#000 80%,transparent)';
 function drawEye(){
-  const o=lid*lid*(3-2*lid);
-  ctx.clearRect(0,0,520,520);
-  disc(260,260,258,glow(260,260,258,[.6,`rgba(40,110,255,${(.2+.16*energy)*o})`],[1,'rgba(40,110,255,0)']));
-  ctx.drawImage(housing,0,0);ctx.save();ctx.translate(260,260);
-  // one thin status light in the groove
-  ctx.lineCap='round';ctx.lineWidth=2.5;ctx.strokeStyle=`rgba(110,180,255,${.75*o})`;ctx.shadowColor='#3d8bff';ctx.shadowBlur=10;
-  ctx.beginPath();ctx.arc(0,0,166,Math.PI/2-.12-energy*.5,Math.PI/2+.12+energy*.5);ctx.stroke();ctx.shadowBlur=0;
-  const R=140,px=gx*12,py=gy*9,light=.5+.5*o+.12*energy;
-  ctx.save();ctx.beginPath();ctx.arc(0,0,R,0,TAU);ctx.clip();
-  disc(0,0,R,glow(0,0,R,[0,'#0a1e52'],[.6,'#0b2f86'],[.84,'#06163f'],[1,'#010309']));
-  // coating colour pools low in the glass, as if lit from above
-  disc(px*.4,py*.4,118,glow(px*.4+14,py*.4+62,120,[0,'rgba(64,150,255,.85)'],[.45,'rgba(32,84,214,.5)'],[1,'rgba(10,30,90,0)']));
-  disc(px*.6,py*.6,100,glow(px*.6-34,py*.6+34,84,[0,'rgba(112,84,230,.42)'],[1,'rgba(112,84,230,0)']));
-  for(const [r,a] of [[112,.16],[95,.22],[79,.3]]){ // edges of the stacked elements
-    const k=(120-r)/50,g=ctx.createLinearGradient(0,-r,0,r);
-    g.addColorStop(0,'rgba(0,0,0,.55)');g.addColorStop(.55,'rgba(90,150,255,0)');g.addColorStop(1,`rgba(150,205,255,${a*1.9})`);
-    ctx.strokeStyle=g;ctx.lineWidth=2.2;ctx.beginPath();ctx.arc(px*k,py*k,r,0,TAU);ctx.stroke()}
-  disc(px,py,74,glow(px,py,74,[0,'#000104'],[.66,'#01040d'],[.9,'rgba(3,12,40,.85)'],[1,'rgba(3,12,40,0)']));
-  ctx.fillStyle=`rgba(0,0,0,${Math.max(0,1-light)})`;ctx.fillRect(-R,-R,2*R,2*R);
-  // one broad, soft sheen across the front glass
-  ctx.save();ctx.rotate(-.62);ctx.scale(1,.42);
-  disc(0,-205,112,glow(0,-205,112,[0,'rgba(214,232,255,.34)'],[.5,'rgba(190,216,255,.13)'],[1,'rgba(190,216,255,0)']));ctx.restore();
-  // shutter
-  const hole=o*(154-9*energy),turn=o*.9,n=8,at=(i,r,s=0)=>{const a=i/n*TAU+turn+s;return [Math.cos(a)*r,Math.sin(a)*r]};
-  if(hole<152)for(let i=0;i<n;i++){
-    ctx.beginPath();ctx.moveTo(...at(i,hole));ctx.lineTo(...at(i+1,hole));ctx.lineTo(...at(i+1,240,.75));ctx.lineTo(...at(i,240,.75));ctx.closePath();
-    const [ax,ay]=at(i,95,.1),[bx,by]=at(i+1,95,.3),t=Math.cos(i/n*TAU+turn+2.2)*.5+.5,g=ctx.createLinearGradient(ax,ay,bx,by);
-    g.addColorStop(0,`hsl(212 9% ${7+t*7}%)`);g.addColorStop(.75,`hsl(210 9% ${13+t*15}%)`);g.addColorStop(1,`hsl(210 10% ${20+t*22}%)`);
-    ctx.fillStyle=g;ctx.shadowColor='#000';ctx.shadowBlur=9;ctx.fill();ctx.shadowBlur=0;
-    ctx.strokeStyle='rgba(0,0,0,.5)';ctx.lineWidth=1;ctx.stroke()}
-  disc(0,0,R,glow(0,0,R,[.8,'rgba(0,0,0,0)'],[1,'rgba(0,0,0,.75)'])); // lens sits deep in the barrel
-  ctx.restore();ctx.restore()}
+  if(!uniform)return;
+  gl.uniform1f(uniform.t,phase+20);gl.uniform1f(uniform.open,lid*lid*(3-2*lid));
+  gl.uniform1f(uniform.energy,energy);gl.uniform2f(uniform.gaze,gx,-gy);
+  gl.drawArrays(gl.TRIANGLES,0,3)}
 
 function frame(now){
   const dt=Math.min((now-last)/1000,.05);last=now;
