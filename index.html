@@ -5,7 +5,7 @@
 <title>Bowie, a personal assistant (demo)</title>
 <meta name="description" content="An interactive demo of Bowie, a personal assistant for notes, calendar and Mac controls.">
 <style>
-:root{--ink:#050303;--text:#f6e6c8;--soft:#a98f73;--line:#33211a;--ice:#ffb347}
+:root{--ink:#060607;--text:#f1f0ee;--soft:#96959a;--line:#2a2a2e;--ice:#f0d9b5}
 *{box-sizing:border-box}
 body{margin:0;height:100vh;height:100dvh;min-height:600px;display:flex;flex-direction:column;background:var(--ink);color:var(--text);font:15px/1.5 "Avenir Next",system-ui,sans-serif}
 #top,main{position:relative;z-index:10}
@@ -26,7 +26,7 @@ button svg{display:block;width:20px;height:20px;fill:none;stroke:currentColor;st
 .item{position:absolute;left:0;top:0;width:max-content;max-width:190px;padding:6px 10px;font-size:15px;line-height:1.35;text-align:center;transition:color .4s}
 .item b{display:block;font-weight:400;font-size:13px;color:var(--soft);font-variant-numeric:tabular-nums;transition:color .4s}
 .item span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.item.lit b{color:var(--ice)}.item.lit span{color:#fff6e2}
+.item.lit b{color:var(--ice)}.item.lit span{color:#ffffff}
 main{width:min(600px,90vw);margin:0 auto;padding-bottom:32px}
 #log{min-height:84px;max-height:200px;overflow-y:auto;white-space:pre-wrap;text-align:center;margin-bottom:16px}
 #log p{margin:0;font-size:20px;font-weight:300;line-height:1.45;text-wrap:balance}
@@ -34,18 +34,18 @@ main{width:min(600px,90vw);margin:0 auto;padding-bottom:32px}
 #ask{display:none;align-items:center;gap:20px;margin-bottom:16px}
 #ask span{flex:1}
 #ask button{padding:8px 20px;border-radius:20px;border:1px solid var(--line);color:var(--text)}
-#ask #yes{background:var(--ice);border-color:var(--ice);color:#1a0d04}
+#ask #yes{background:var(--ice);border-color:var(--ice);color:#17130c}
 form{display:flex;align-items:center;border:1px solid var(--line);border-radius:28px;padding:0 20px;transition:border-color .2s}
-form:focus-within{border-color:#b8702f}
+form:focus-within{border-color:#8d8069}
 input{flex:1;min-width:0;padding:15px 0;border:0;outline:0;background:none;color:inherit;font:inherit;font-size:16px}
 input:focus-visible{outline:0}
 #state{display:flex;justify-content:center;align-items:center;gap:9px;height:24px;margin-bottom:14px;color:var(--soft)}
 #state i{flex:none;width:9px;height:9px;border-radius:50%;border:1.5px solid var(--soft)}
 #state span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .on #state{color:var(--ice)}.on #state i{background:var(--ice);border-color:var(--ice);box-shadow:0 0 12px var(--ice)}
-.on form{border-color:#b8702f}
+.on form{border-color:#8d8069}
 ::placeholder{color:var(--soft);opacity:1}
-#mic{padding:8px;margin-right:-10px;border-radius:50%}#mic[aria-pressed=true]{background:var(--ice);color:#1a0d04}
+#mic{padding:8px;margin-right:-10px;border-radius:50%}#mic[aria-pressed=true]{background:var(--ice);color:#17130c}
 #live{position:absolute;inset:auto 40px 32px;display:flex;justify-content:space-between;align-items:flex-end;pointer-events:none;z-index:9}
 #live div{width:min(220px,calc((100vw - 600px)/2 - 64px))}
 #live div:last-child{text-align:right}
@@ -152,9 +152,9 @@ void main(){
   p*=mix(.34,.80,open);
   float persp=1./(1.55-p.z*.55),front=clamp(p.z*.62/mix(.34,.8,open)+.5,0.,1.);
   gl_Position=vec4(p.xy*persp*1.35,0.,1.);
-  float lean=sin(dir.x*1.9+dir.y*1.3+rad*2.+t*.13)*.5+.5;     // drifts between dashboard red and orange
-  vec3 white=vec3(1.,.74,.26);                                // amber for the core and signals
-  col=mix(vec3(1.,.07,.03),vec3(1.,.27,.05),lean);
+  float lean=sin(dir.x*1.9+dir.y*1.3+rad*2.+t*.13)*.5+.5;     // drifts between steel and pearl
+  vec3 white=vec3(1.,.86,.66);                                // champagne for the core and signals
+  col=mix(vec3(.50,.54,.62),vec3(.92,.90,.88),lean);
   float depth=mix(.30,1.,front*front),bright;
   float signal=pow(max(0.,sin(6.2832*(u*.8-t*(.22+.12*fract(seed*7.))+seed))),14.);
   if(kind<.5){                                               // points
@@ -204,7 +204,7 @@ if(gl){
     const a=gl.getAttribLocation(prog,name);gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,size,gl.FLOAT,false,28,at)}
   gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);
   uniform=Object.fromEntries(['t','open','energy','gaze','halo','level'].map(n=>[n,gl.getUniformLocation(prog,n)]));
-}else eye.style.background='radial-gradient(closest-side,#8a1a0a,transparent)';
+}else eye.style.background='radial-gradient(closest-side,#55565c,transparent)';
 function drawEye(){
   if(!uniform)return;
   gl.uniform1f(uniform.t,phase+20);gl.uniform1f(uniform.open,lid*lid*(3-2*lid));
@@ -254,10 +254,10 @@ function drawBeams(now,w,h,spots){
   spots.forEach(({x,y,near,lit},i)=>{
     const force=(lit?.9:.07+.13*near)*(.25+.75*lid),bx=(cx+x)/2+(y-cy)*.22,by=(cy+y)/2-(x-cx)*.10;
     const g=pen.createLinearGradient(cx,cy,x,y);
-    g.addColorStop(0,'rgba(255,60,25,0)');g.addColorStop(.35,`rgba(255,60,25,${force})`);g.addColorStop(1,`rgba(255,176,59,${force})`);
+    g.addColorStop(0,'rgba(150,155,170,0)');g.addColorStop(.35,`rgba(150,155,170,${force})`);g.addColorStop(1,`rgba(240,217,181,${force})`);
     pen.strokeStyle=g;pen.lineWidth=lit?2:1;pen.beginPath();pen.moveTo(cx,cy);pen.quadraticCurveTo(bx,by,x,y);pen.stroke();
     const u=calm?.8:(now/(lit?1100:4200)+i*.37)%1,v=1-u; // a spark running out to the card
-    pen.fillStyle=`rgba(255,226,150,${force*Math.sin(Math.PI*u)})`;pen.beginPath();
+    pen.fillStyle=`rgba(255,246,230,${force*Math.sin(Math.PI*u)})`;pen.beginPath();
     pen.arc(v*v*cx+2*v*u*bx+u*u*x,v*v*cy+2*v*u*by+u*u*y,lit?3.2:1.8,0,7);pen.fill()})}
 
 // How loud it is: the microphone while you talk, a pulse per word while Bowie talks
