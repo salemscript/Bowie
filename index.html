@@ -5,7 +5,7 @@
 <title>Bowie, a personal assistant (demo)</title>
 <meta name="description" content="An interactive demo of Bowie, a personal assistant for notes, calendar and Mac controls.">
 <style>
-:root{--ink:#10151b;--raised:#171e26;--line:#27313c;--text:#e9eef2;--soft:#8695a3;--ice:#a9cbdc}
+:root{--ink:#000;--raised:#0c0e12;--line:#23282f;--text:#e9eef2;--soft:#8695a3;--ice:#a9cbdc}
 *{box-sizing:border-box}
 body{margin:0;height:100vh;min-height:640px;display:flex;flex-direction:column;background:var(--ink);color:var(--text);font:15px/1.55 "Avenir Next",system-ui,sans-serif}
 #top{display:flex;justify-content:space-between;align-items:flex-start;padding:24px 32px 0}
@@ -115,20 +115,30 @@ void main(){
   vec2 c=p-gaze*.05*(1.-r);float d=length(c)+1e-4;      // the hole drifts toward the pointer
   float hole=mix(.10,.30,open)*(1.+.05*energy*sin(t*2.5));
   float a=atan(c.y,c.x),depth=log(d);
-  float spin=a-depth*2.3-t*.42;                         // spiral that winds tighter near the hole
-  vec2 ring=vec2(cos(spin),sin(spin));
-  float n=flow(vec3(ring*1.25,depth*1.5+t*.30));        // light drawn inward
-  float m=flow(vec3(ring.yx*1.9+5.,depth*2.4+t*.42));
-  float silk=smoothstep(.34,.80,n);silk*=silk;
-  float strand=pow(1.-abs(2.*m-1.),7.)*(.35+silk);
-  float near=exp(-max(d-hole,0.)*4.2),fall=smoothstep(hole*.94,hole*1.45,d);
-  float side=.72+.42*cos(a-2.4+.3*sin(t*.2));           // brighter where it sweeps toward you
-  vec3 col=mix(vec3(.05,.20,.95),vec3(.08,.66,1.),smoothstep(.3,.75,m));
-  col=mix(col,vec3(.40,.22,1.),.55*smoothstep(.45,.8,noise(vec3(ring*.9+9.,t*.12))));
-  col=mix(col,vec3(.72,.90,1.),near*.45);
-  vec3 light=col*(silk*1.25+strand*.8+near*.75)*fall*side*(.35+near*1.5);
-  light*=smoothstep(1.,.45,r)*mix(.07,1.,open)*(1.+.7*energy);
-  light=1.-exp(-light*1.7);
+  float near=exp(-max(d-hole,0.)*4.6),fall=smoothstep(hole*.94,hole*1.4,d);
+  vec3 veils=vec3(0);
+  for(int i=0;i<3;i++){                                 // blue, red and white veils, each at its own pace
+    float k=float(i);
+    float spin=a-depth*(1.75+.3*k)-t*(.40-.07*k)+k*2.1;
+    vec2 ring=vec2(cos(spin),sin(spin));
+    float n=flow(vec3(ring*(.85+.2*k)+k*7.,depth*1.15+t*(.24+.05*k)));
+    float veil=smoothstep(.36,.74,n);
+    float fold=pow(1.-abs(2.*n-1.),9.);                 // bright crease where a veil folds
+    float v=veil*veil*1.15+fold*.38;
+    if(i==0)veils.x=v;else if(i==1)veils.y=v;else veils.z=v*.4;
+  }
+  // red and blue never mix to purple: they meet in white
+  float s2=a-depth*1.55-t*.30;                          // one broad colour sweep, not patches
+  float lean=sin(s2+1.1*(noise(vec3(cos(s2),sin(s2),depth+t*.15))-.5));
+  vec3 white=vec3(.93,.96,1.);
+  vec3 col=lean>0.?mix(white,vec3(.02,.24,1.),smoothstep(.0,.30,lean)):mix(white,vec3(1.,.03,.08),smoothstep(.0,.30,-lean));
+  col=mix(col,white,clamp(near*near*near*.75+pow(veils.z*2.2,3.)*.35,0.,.85));
+  float sheet=veils.x*.62+veils.y*.62+veils.z*.8;       // overlapping sheets with dark gaps between
+  float glow=(sheet*sheet*.9+sheet*.22)*(.5+near*1.7)+near*near*.5;
+  vec3 light=vec3(glow);
+  light*=fall*(.78+.34*cos(a-2.4+.3*sin(t*.2)));
+  light*=smoothstep(1.,.42,r)*mix(.07,1.,open)*(1.+.6*energy);
+  light=col*(1.-exp(-light*1.7));
   gl_FragColor=vec4(light,max(smoothstep(1.,.62,r),max(light.r,max(light.g,light.b))));
 }`;
 let uniform=null;
