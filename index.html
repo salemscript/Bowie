@@ -280,7 +280,7 @@ function readLevel(dt){
 // One line that always says what he's doing
 let heard='',heardUntil=0,stateText='';
 function showState(on,now){
-  const text=now<heardUntil&&!busy&&!speaking?`"${heard}"`:busy&&on?'Thinking':speaking&&on?'Speaking':on?(listening?'On, listening':'On. Click the mic to talk'):listening?'Asleep. Say "Bowie" to wake him':'Off. Click Bowie to turn him on';
+  const text=on&&now<heardUntil&&!busy&&!speaking?`"${heard}"`:busy&&on?'Thinking':speaking&&on?'Speaking':on?(listening?'On, listening':'On. Click the mic to talk'):listening?'Asleep. Say "Bowie" to wake him':'Off. Click Bowie to turn him on';
   document.body.classList.toggle('on',on);$('power').setAttribute('aria-label',on?'Turn Bowie off':'Turn Bowie on');
   if(text!==stateText){stateText=text;$('state').lastChild.textContent=text}}
 
