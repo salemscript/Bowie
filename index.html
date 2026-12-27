@@ -12,7 +12,7 @@ body{margin:0;height:100vh;min-height:640px;display:flex;flex-direction:column;b
 #clock{font-size:44px;font-weight:200;line-height:1;font-variant-numeric:tabular-nums}
 #date,#cal{color:var(--soft);margin-top:4px}
 #stage{flex:1;position:relative;min-height:300px;overflow:hidden}
-#bubble{position:absolute;left:50%;top:50%;translate:-50% -50%;width:260px;height:260px}
+#bubble{position:absolute;left:50%;top:50%;translate:-50% -50%;width:270px;height:270px;cursor:pointer}
 .item{position:absolute;left:0;top:0;width:184px;padding:9px 14px;background:var(--raised);border:1px solid var(--line);border-radius:10px;font-size:13px;line-height:1.4}
 .item b{display:block;font-weight:500;color:var(--ice);font-variant-numeric:tabular-nums}
 .item span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -36,18 +36,18 @@ a{color:var(--soft);margin-left:12px}a:hover{color:var(--text)}
 <body>
 <div id="top">
   <div><div id="clock"></div><div id="date"></div><div id="cal"></div></div>
-  <div><button id="brief">Brief me</button> <a href="https://jackchobanian.com">Back to portfolio</a></div>
+  <div><button id="brief">Brief me</button> <button id="mic">Turn on voice</button> <a href="https://jackchobanian.com">Back to portfolio</a></div>
 </div>
-<div id="stage"><canvas id="bubble" width="520" height="520" role="img" aria-label="Bowie"></canvas></div>
+<div id="stage"><canvas id="bubble" width="520" height="520" role="img" aria-label="Bowie's camera eye, which opens when you say or type Bowie"></canvas></div>
 <main>
   <div id="log" aria-live="polite"></div>
   <div id="ask"><span></span><button id="yes">Yes</button><button id="no">No</button></div>
   <div id="tries"><button>What's on today?</button><button>Schedule dentist tomorrow at 3pm</button><button>Remember to call grandma</button><button>Open Spotify</button></div>
   <form><input id="said" aria-label="Message Bowie" placeholder="Message Bowie" autocomplete="off" autofocus></form>
-  <p id="about">This demo uses sample data and scripted replies. The full version runs on a Mac with Python, the Claude API, Google Calendar and Google Docs.</p>
+  <p id="about">This demo uses sample data and scripted replies. If you turn on voice, your browser may send audio to its speech service. The full version runs on a Mac with Python, the Claude API, Google Calendar and Google Docs.</p>
 </main>
 <script>
-const $=id=>document.getElementById(id),log=$('log'),box=$('said');
+const $=id=>document.getElementById(id),log=$('log'),box=$('said'),mic=$('mic');
 // Stand-in for the real Bowie server. Nothing here leaves the page.
 const at=(days,h,m=0)=>{const d=new Date();d.setDate(d.getDate()+days);d.setHours(h,m,0,0);return d.toISOString()};
 const soon=h=>new Date(Math.ceil(Date.now()/36e5+h)*36e5).toISOString();
@@ -93,26 +93,72 @@ function orbit(rows){
     el.onmouseenter=()=>hovering=true;el.onmouseleave=()=>hovering=false;
     stage.append(el);return el})}
 
-function blob(radius,color,speed,wobble){
+const eye=$('bubble');
+let awakeUntil=0,lid=0,blinkAt=4000,gx=0,gy=0,mx=0,my=0;
+function wake(ms=12000){awakeUntil=Math.max(awakeUntil,performance.now()+ms)}
+addEventListener('pointermove',e=>{const r=eye.getBoundingClientRect();
+  mx=Math.max(-1,Math.min(1,(e.clientX-r.left-r.width/2)/500));my=Math.max(-1,Math.min(1,(e.clientY-r.top-r.height/2)/400))});
+eye.onclick=()=>{wake();box.focus()};
+const TAU=Math.PI*2;
+function disc(x,y,r,fill){ctx.fillStyle=fill;ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fill()}
+function glow(x,y,r,...stops){const g=ctx.createRadialGradient(x,y,0,x,y,r);stops.forEach(([o,c])=>g.addColorStop(o,c));return g}
+function shell(r,fill){ // eight-sided body with softened corners
   ctx.beginPath();
-  for(let i=0;i<=90;i++){
-    const a=i/90*Math.PI*2;
-    const r=radius+wobble*(Math.sin(3*a+phase*speed)+Math.sin(5*a-phase*speed*1.4))/2;
-    ctx.lineTo(260+Math.cos(a)*r,260+Math.sin(a)*r)}
-  const g=ctx.createRadialGradient(260,260,20,260,260,radius+wobble);
-  g.addColorStop(0,color+'ee');g.addColorStop(1,color+'22');ctx.fillStyle=g;ctx.fill()}
+  for(let i=0;i<8;i++){const a=(i+.5)/8*TAU,b=(i+1.5)/8*TAU,k=.16;
+    const ax=Math.cos(a)*r,ay=Math.sin(a)*r,bx=Math.cos(b)*r,by=Math.sin(b)*r;
+    ctx.lineTo(ax+(bx-ax)*k,ay+(by-ay)*k);ctx.lineTo(bx-(bx-ax)*k,by-(by-ay)*k);
+    const c=(i+2.5)/8*TAU;ctx.quadraticCurveTo(bx,by,bx+(Math.cos(c)*r-bx)*k,by+(Math.sin(c)*r-by)*k)}
+  ctx.closePath();ctx.fillStyle=fill;ctx.fill()}
+function drawEye(){
+  ctx.clearRect(0,0,520,520);ctx.save();ctx.translate(260+gx*10,260+gy*8);
+  // pale ceramic body
+  const body=ctx.createLinearGradient(-160,-220,160,220);
+  body.addColorStop(0,'#f2f6f9');body.addColorStop(.5,'#b9c6d0');body.addColorStop(1,'#66757f');
+  ctx.shadowColor='#3d8bff';ctx.shadowBlur=(14+34*energy)*lid;shell(232,body);ctx.shadowBlur=0;
+  shell(214,'#2a343d');
+  // light segments fill up as Bowie gets busier
+  const lit=Math.round(lid*(6+energy*18));
+  for(let i=0;i<24;i++){const a=i/24*TAU-Math.PI/2;
+    ctx.strokeStyle=i<lit?'#5db4ff':'#435260';ctx.lineWidth=7;ctx.beginPath();ctx.arc(0,0,186,a+.035,a+TAU/24-.035);ctx.stroke()}
+  // knurled focus ring, turns as it opens and works
+  ctx.save();ctx.rotate(lid*1.1+Math.sin(phase*.8)*.25*energy);
+  disc(0,0,172,'#8e9ca7');
+  ctx.strokeStyle='#4b5963';ctx.lineWidth=5;
+  for(let i=0;i<48;i++){const a=i/48*TAU;ctx.beginPath();ctx.moveTo(Math.cos(a)*158,Math.sin(a)*158);ctx.lineTo(Math.cos(a)*171,Math.sin(a)*171);ctx.stroke()}
+  ctx.restore();disc(0,0,152,'#141b22');
+  // coated glass, layers slide against each other as it looks around
+  const R=138;ctx.save();ctx.beginPath();ctx.arc(0,0,R,0,TAU);ctx.clip();
+  disc(0,0,R,glow(-30,-40,R*1.5,[0,'#2f86ff'],[.45,'#1646b8'],[1,'#071238']));
+  const px=gx*26,py=gy*20;
+  disc(px*.5,py*.5,104,glow(px*.5+24,py*.5+30,120,[0,'#5a4fe0'],[.6,'#1f6fe0'],[1,'#0b2a78']));
+  ctx.lineWidth=3;ctx.strokeStyle='#8fd0ff66';ctx.beginPath();ctx.arc(px*.5,py*.5,104,0,TAU);ctx.stroke();
+  disc(px,py,70,glow(px,py,72,[0,'#02050d'],[.7,'#06123a'],[1,'#1d5fd0']));
+  ctx.strokeStyle='#8fd0ff88';ctx.beginPath();ctx.arc(px,py,70,0,TAU);ctx.stroke();
+  ctx.lineCap='round';ctx.strokeStyle='#dff1ffcc';ctx.lineWidth=13;ctx.beginPath();ctx.arc(-px*.3,-py*.3,116,-2.65,-1.95);ctx.stroke();
+  ctx.strokeStyle='#b7a6ff88';ctx.lineWidth=7;ctx.beginPath();ctx.arc(-px*.3,-py*.3,88,.5,1.1);ctx.stroke();
+  // shutter: eight blades around an opening
+  const hole=Math.min(1,lid)*(150-14*energy),turn=lid*.9,n=8,at=(i,r,o=0)=>{const a=i/n*TAU+turn+o;return [Math.cos(a)*r,Math.sin(a)*r]};
+  for(let i=0;i<n;i++){
+    ctx.beginPath();ctx.moveTo(...at(i,hole));ctx.lineTo(...at(i+1,hole));
+    ctx.lineTo(...at(i+1,240,.75));ctx.lineTo(...at(i,240,.75));ctx.closePath();
+    const t=Math.cos(i/n*TAU+turn+2.2)*.5+.5;
+    ctx.fillStyle=`hsl(208 ${16+t*6}% ${24+t*24}%)`;ctx.fill();
+    ctx.strokeStyle='#10171d';ctx.lineWidth=3;ctx.stroke()}
+  ctx.restore();
+  ctx.strokeStyle='#070b0f';ctx.lineWidth=6;ctx.beginPath();ctx.arc(0,0,R+2,0,TAU);ctx.stroke();
+  ctx.restore()}
 
 function frame(now){
   const dt=Math.min((now-last)/1000,.05);last=now;
-  const c=document.body.classList;
-  const target=speaking?1:c.contains('busy')?.7:c.contains('listening')?.35:.1;
+  const awake=busy||speaking||now<awakeUntil;
+  const target=!awake?0:speaking?1:busy?.7:.2;
   energy+=(target-energy)*.08;
+  let open=awake?1:0;
+  if(awake&&!calm&&now>blinkAt){open=.55;if(now>blinkAt+160)blinkAt=now+2500+Math.random()*4000}
+  lid=calm?open:lid+(open-lid)*(1-Math.exp(-dt*(open?9:awake?28:6)));
+  gx+=(mx-gx)*.08;gy+=(my-gy)*.08;
   if(!calm){phase+=dt*(1+energy*5);if(!hovering)angle+=dt*.07}
-  ctx.clearRect(0,0,520,520);ctx.globalCompositeOperation='lighter';
-  blob(176,'#3b5bdb',1,8+38*energy);
-  blob(156,'#1f9e9a',-1.3,8+34*energy);
-  blob(132,'#9775d6',1.7,6+30*energy);
-  blob(70+14*energy,'#a9cbdc',-2,4+12*energy);
+  drawEye();
   const w=stage.clientWidth,h=stage.clientHeight,rx=Math.max(0,w/2-(w<=760?62:110)),ry=Math.max(0,h/2-40);
   items.forEach((el,i)=>{
     const a=angle+i/items.length*Math.PI*2-Math.PI/2;
@@ -139,9 +185,35 @@ async function refresh(){
   }catch(e){$('cal').textContent='Bowie is not running'}
 }
 
-let speaking=false,busy=false;
-function speak(){speaking=true;setTimeout(()=>speaking=false,1800)}
-function hear(){}
+const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+// The extra spellings are how speech recognition often writes "Bo".
+const HEARD=/\b(?:bowie|bowi|bo|beau|bow|boe)\b[\s,.!?]*(.*)/i,TYPED=/^(?:hey\s+)?(?:bowie|bo)\b[\s,.!?]*(.*)/i;
+let ear,listening=false,speaking=false,busy=false,armed=0;
+function hear(){if(listening&&!speaking&&!busy){try{ear.start()}catch(e){}}}
+function setVoice(on){listening=on;mic.textContent=on?'Turn off voice':'Turn on voice'}
+function speak(t){
+  speaking=true;wake();
+  if(!listening){setTimeout(()=>speaking=false,1800);return}
+  const u=new SpeechSynthesisUtterance(t),v=speechSynthesis.getVoices();
+  u.voice=v.find(x=>x.name.startsWith('Daniel'))||v.find(x=>x.lang==='en-GB')||null;
+  ear.abort();u.onend=u.onerror=()=>{speaking=false;wake();hear()};speechSynthesis.speak(u);
+}
+function called(rest){wake();if(rest)send(rest);else{armed=Date.now()+10000;add('Yes?');speak('Yes?')}}
+mic.onclick=()=>{
+  if(!Recognition){add('Voice needs Google Chrome.');return}
+  if(listening){setVoice(false);ear.abort();speechSynthesis.cancel();speaking=false;return}
+  ear=new Recognition();ear.lang='en-US';ear.interimResults=true;
+  ear.onresult=e=>{
+    const r=e.results[e.results.length-1],said=r[0].transcript.trim(),m=said.match(HEARD);
+    if(m)wake();
+    if(!r.isFinal||busy||speaking)return;
+    if(m)called(m[1].replace(/[.?!]$/,''));
+    else if(Date.now()<armed){armed=0;send(said)}
+  };
+  ear.onerror=e=>{if(e.error==='not-allowed'){setVoice(false);add('Allow the microphone, then try again.')}};
+  ear.onend=()=>setTimeout(hear,300);
+  setVoice(true);hear();add('Say "Bowie" or "Bo" to wake me.');
+};
 
 function approve(question){
   return new Promise(done=>{
@@ -164,11 +236,11 @@ async function send(text){
   busy=false;document.body.classList.remove('busy');
   if(reply)speak(reply);hear();refresh();
 }
-document.querySelector('form').onsubmit=e=>{e.preventDefault();send(box.value.trim())};
+document.querySelector('form').onsubmit=e=>{e.preventDefault();{const t=box.value.trim(),m=t.match(TYPED);if(m){box.value='';called(m[1])}else send(t)}};
 document.querySelectorAll('#tries button').forEach(b=>b.onclick=()=>send(b.textContent));
 $('brief').onclick=()=>send('Brief me');
 const h=new Date().getHours();
-add((h<12?'Good morning.':h<18?'Good afternoon.':'Good evening.')+' What can I do for you?');
+add((h<12?'Good morning.':h<18?'Good afternoon.':'Good evening.')+' Say or type "Bowie" to wake me.');
 requestAnimationFrame(frame);tick();setInterval(tick,1000);refresh();setInterval(refresh,60000);
 </script>
 </body>
