@@ -23,7 +23,7 @@ button svg{display:block;width:20px;height:20px;fill:none;stroke:currentColor;st
 #power{position:absolute;left:50%;top:50%;translate:-50% -50%;width:190px;height:190px;padding:0;border-radius:50%;z-index:9}
 #bubble{position:absolute;left:50%;top:50%;translate:-50% -50%;width:230px;height:230px;z-index:5;pointer-events:none}
 #cursor{position:fixed;left:0;top:0;width:120px;height:120px;z-index:100;pointer-events:none;display:none}
-.riding #cursor{display:block}.riding,.riding *{cursor:none!important}.away #bubble{visibility:hidden}
+.mouse #cursor{display:block}.mac #cursor{display:none}.riding,.riding *{cursor:none!important}.mouse #bubble{display:none}.mouse #power{inset:0;width:100%;height:100%;translate:none;border-radius:0;z-index:1;cursor:inherit}
 #threads{position:absolute;inset:0;width:100%;height:100%;z-index:4;pointer-events:none}
 .item{position:absolute;left:0;top:0;width:max-content;max-width:190px;padding:6px 10px;font-size:15px;line-height:1.35;text-align:center;transition:color .4s}
 .item b{display:block;font-weight:400;font-size:13px;color:var(--soft);font-variant-numeric:tabular-nums;transition:color .4s}
@@ -284,24 +284,29 @@ function readLevel(dt){
 // One line that always says what he's doing
 let heard='',heardUntil=0,stateText='';
 function showState(on,now){
-  const text=on&&now<heardUntil&&!busy&&!speaking?`"${heard}"`:busy&&on?'Thinking':speaking&&on?'Speaking':on?(listening?'On, listening':'On. Click the mic to talk'):listening?'Asleep. Say "Bowie" to wake him':'Off. Click Bowie to turn him on';
+  const text=on&&now<heardUntil&&!busy&&!speaking?`"${heard}"`:busy&&on?'Thinking':speaking&&on?'Speaking':on?(listening?'On, listening':'On. Click the mic to talk'):listening?'Asleep. Say "Bowie" to wake him':hasMouse.matches?'Off. Click anywhere to turn him on':'Off. Tap Bowie to turn him on';
   document.body.classList.toggle('on',on);$('power').setAttribute('aria-label',on?'Turn Bowie off':'Turn Bowie on');
   if(text!==stateText){stateText=text;$('state').lastChild.textContent=text}}
 
 // Bowie rides the mouse: while he's on, the pointer becomes a small glowing orb
 const mini=$('cursor'),ink=mini.getContext('2d'),hasMouse=matchMedia('(hover:hover) and (pointer:fine)');
-let px=0,py=0,pointerHere=false,macOrb=false,riding=false,ox=0,oy=0;
-addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){px=e.clientX;py=e.clientY;pointerHere=true;if(riding)placeMini()}});
-document.documentElement.addEventListener('mouseleave',()=>pointerHere=false);
+let px=innerWidth/2,py=innerHeight*.38,macOrb=false,riding=false,ox=0,oy=0;
+addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){px=e.clientX;py=e.clientY;placeMini()}});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('on'))turnOff()});
 function placeMini(){mini.style.transform=`translate(${px-60}px,${py-60}px)`}
 function ride(awake){
-  const onMouse=awake&&hasMouse.matches&&pointerHere;
-  riding=onMouse&&!macOrb; // on the Mac, bowie_cursor.py draws the orb instead
-  document.body.classList.toggle('riding',riding);
-  document.body.classList.toggle('away',onMouse||(awake&&macOrb)); // he has left his spot in the middle
-  if(!riding)return;
-  placeMini();
+  const mouse=hasMouse.matches,c=document.body.classList;
+  riding=awake&&mouse&&!macOrb; // on the Mac, bowie_cursor.py draws the orb instead
+  c.toggle('mouse',mouse);c.toggle('mac',macOrb);c.toggle('riding',riding);
+  if(!mouse||macOrb)return;
+  placeMini();mini.style.opacity=.3+.7*lid;
+  if(!awake&&lid<.02){ // off or asleep: the normal arrow with a faint ember around it
+    ink.setTransform(2,0,0,2,120,120);ink.clearRect(-60,-60,120,120);
+    const ember=ink.createRadialGradient(0,0,0,0,0,26);
+    ember.addColorStop(0,'rgba(240,217,181,.75)');ember.addColorStop(1,'rgba(240,217,181,0)');
+    ink.fillStyle=ember;ink.fillRect(-60,-60,120,120);
+    ink.strokeStyle='rgba(241,240,238,.8)';ink.lineWidth=1;ink.beginPath();ink.ellipse(0,0,17,6,-.5+phase*.1,0,7);ink.stroke();
+    return}
   const loud=calm?0:level,r=17+energy*3+loud*9;
   ink.setTransform(2,0,0,2,120,120);ink.clearRect(-60,-60,120,120);ink.globalCompositeOperation='lighter';
   const halo=ink.createRadialGradient(0,0,0,0,0,30+energy*6+loud*22);
@@ -331,7 +336,7 @@ function frame(now){
   drawEye();ride(awake);
   const w=stage.clientWidth,h=stage.clientHeight,rx=Math.max(0,w/2-(w<=760?62:110)),ry=Math.max(0,h/2-40);
   // beams start from wherever he is: your mouse, or his spot in the middle
-  const box2=stage.getBoundingClientRect(),atMouse=riding||(macOrb&&awake&&pointerHere);
+  const box2=stage.getBoundingClientRect(),atMouse=hasMouse.matches;
   ox+=((atMouse?px-box2.left:w/2)-ox)*(calm?1:.25);oy+=((atMouse?py-box2.top:h/2)-oy)*(calm?1:.25);
   const spots=[];
   items.forEach((el,i)=>{
@@ -385,11 +390,11 @@ function speak(t){
   ear.abort();u.onend=u.onerror=()=>{speaking=false;if(!silenced)wake();hear()};speechSynthesis.speak(u);
 }
 function turnOff(){
-  if(listening){setVoice(false);stopMeter();ear.abort()}
+  if(listening){setVoice(false);stopMeter();ear.abort();try{localStorage.removeItem('bowie-voice')}catch(e){}}
   rest();silenced=true;speechSynthesis.cancel();speaking=false}
 function rest(){awakeUntil=0;log.replaceChildren()}
 function called(words){wake();if(DISMISS.test(words))rest();else if(words)send(words)}
-mic.onclick=()=>{
+function toggleVoice(quiet){
   if(!Recognition){add('Voice needs Google Chrome.');return}
   if(!window.isSecureContext){add('Voice needs the secure address. Open this page with https:// at the start.');return}
   if(listening){turnOff();return}
@@ -408,8 +413,13 @@ mic.onclick=()=>{
     const why={'not-allowed':'The microphone is blocked. Allow it in the address bar, then click the mic again.','service-not-allowed':'This browser does not allow speech recognition. Try Google Chrome.','audio-capture':'No microphone found. Check your sound settings.',network:'Speech recognition needs an internet connection.'}[e.error];
     if(why){setVoice(false);stopMeter();awakeUntil=0;add(why)}};
   ear.onend=()=>setTimeout(hear,300);
-  setVoice(true);hear();startMeter();wake();log.replaceChildren();add('I\'m listening. Say "go to sleep" when you\'re done. Your browser may send audio to its speech service.');
+  try{localStorage.setItem('bowie-voice','1')}catch(e){}
+  setVoice(true);hear();startMeter();if(quiet===true)return;wake();log.replaceChildren();add('I\'m listening. Say "go to sleep" when you\'re done. Your browser may send audio to its speech service.');
 };
+
+mic.onclick=()=>toggleVoice();
+// Only if you've already allowed the mic here and left voice on. Nobody else gets a pop-up.
+(async()=>{try{if(Recognition&&localStorage.getItem('bowie-voice')==='1'&&(await navigator.permissions.query({name:'microphone'})).state==='granted')toggleVoice(true)}catch(e){}})();
 
 function approve(question){
   return new Promise(done=>{
