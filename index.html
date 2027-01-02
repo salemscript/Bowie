@@ -22,6 +22,8 @@ button svg{display:block;width:20px;height:20px;fill:none;stroke:currentColor;st
 #stage{flex:1;position:relative;min-height:280px}
 #power{position:absolute;left:50%;top:50%;translate:-50% -50%;width:190px;height:190px;padding:0;border-radius:50%;z-index:9}
 #bubble{position:absolute;left:50%;top:50%;translate:-50% -50%;width:230px;height:230px;z-index:5;pointer-events:none}
+#cursor{position:fixed;left:0;top:0;width:120px;height:120px;z-index:100;pointer-events:none;display:none}
+.riding #cursor{display:block}.riding,.riding *{cursor:none!important}.away #bubble{visibility:hidden}
 #threads{position:absolute;inset:0;width:100%;height:100%;z-index:4;pointer-events:none}
 .item{position:absolute;left:0;top:0;width:max-content;max-width:190px;padding:6px 10px;font-size:15px;line-height:1.35;text-align:center;transition:color .4s}
 .item b{display:block;font-weight:400;font-size:13px;color:var(--soft);font-variant-numeric:tabular-nums;transition:color .4s}
@@ -59,6 +61,7 @@ input:focus-visible{outline:0}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <body>
+<canvas id="cursor" width="240" height="240" aria-hidden="true"></canvas>
 <div id="top">
   <div><div id="clock"></div><div id="date"></div><div id="sky"><p id="p-weather" hidden><b>Weather</b><span></span></p><p id="p-battery" hidden><b>Battery</b><span></span></p></div><div id="cal"></div></div>
   <nav><button id="brief">Brief me</button><button id="mute"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.500z"/><path class="on" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/><path class="off" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button><a href="https://jackchobanian.com">Portfolio</a></nav>
@@ -250,7 +253,7 @@ function drawBeams(now,w,h,spots){
   const k=devicePixelRatio||1;
   if(beams.width!==Math.round(w*k)||beams.height!==Math.round(h*k)){beams.width=Math.round(w*k);beams.height=Math.round(h*k)}
   pen.setTransform(k,0,0,k,0,0);pen.clearRect(0,0,w,h);
-  const cx=w/2,cy=h/2;
+  const cx=ox,cy=oy;
   spots.forEach(({x,y,near,lit},i)=>{
     const force=(lit?.9:.07+.13*near)*(.25+.75*lid),bx=(cx+x)/2+(y-cy)*.22,by=(cy+y)/2-(x-cx)*.10;
     const g=pen.createLinearGradient(cx,cy,x,y);
@@ -285,6 +288,33 @@ function showState(on,now){
   document.body.classList.toggle('on',on);$('power').setAttribute('aria-label',on?'Turn Bowie off':'Turn Bowie on');
   if(text!==stateText){stateText=text;$('state').lastChild.textContent=text}}
 
+// Bowie rides the mouse: while he's on, the pointer becomes a small glowing orb
+const mini=$('cursor'),ink=mini.getContext('2d'),hasMouse=matchMedia('(hover:hover) and (pointer:fine)');
+let px=0,py=0,pointerHere=false,macOrb=false,riding=false,ox=0,oy=0;
+addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){px=e.clientX;py=e.clientY;pointerHere=true;if(riding)placeMini()}});
+document.documentElement.addEventListener('mouseleave',()=>pointerHere=false);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('on'))turnOff()});
+function placeMini(){mini.style.transform=`translate(${px-60}px,${py-60}px)`}
+function ride(awake){
+  const onMouse=awake&&hasMouse.matches&&pointerHere;
+  riding=onMouse&&!macOrb; // on the Mac, bowie_cursor.py draws the orb instead
+  document.body.classList.toggle('riding',riding);
+  document.body.classList.toggle('away',onMouse||(awake&&macOrb)); // he has left his spot in the middle
+  if(!riding)return;
+  placeMini();
+  const loud=calm?0:level,r=17+energy*3+loud*9;
+  ink.setTransform(2,0,0,2,120,120);ink.clearRect(-60,-60,120,120);ink.globalCompositeOperation='lighter';
+  const halo=ink.createRadialGradient(0,0,0,0,0,30+energy*6+loud*22);
+  halo.addColorStop(0,`rgba(255,222,172,${.55+.35*loud})`);halo.addColorStop(.35,`rgba(240,217,181,${.20+.25*loud})`);halo.addColorStop(1,'rgba(240,217,181,0)');
+  ink.fillStyle=halo;ink.fillRect(-60,-60,120,120);
+  for(let k=0;k<3;k++){ // three tilted orbits, each with a spark and its trail
+    ink.save();ink.rotate(k*Math.PI/3+phase*.25);
+    ink.strokeStyle=`rgba(241,240,238,${.42+.3*loud})`;ink.lineWidth=.9;ink.beginPath();ink.ellipse(0,0,r,r*.36,0,0,7);ink.stroke();
+    for(let j=0;j<8;j++){const a=phase*2.4+k*2.1-j*.12;
+      ink.fillStyle=`rgba(255,246,230,${.95-j*.115})`;ink.beginPath();ink.arc(Math.cos(a)*r,Math.sin(a)*r*.36,2-j*.2,0,7);ink.fill()}
+    ink.restore()}
+  ink.fillStyle='#fff';ink.beginPath();ink.arc(0,0,2.6+loud*2,0,7);ink.fill()} // the exact point you click with
+
 let wasAwake=false;
 function frame(now){
   const dt=Math.min((now-last)/1000,.05);last=now;
@@ -298,15 +328,18 @@ function frame(now){
   if(silenced)level=energy=0;
   gx+=(mx-gx)*.025;gy+=(my-gy)*.025;
   if(!calm){phase+=dt*(1+energy*5);if(!hovering)angle+=dt*.07}
-  drawEye();
+  drawEye();ride(awake);
   const w=stage.clientWidth,h=stage.clientHeight,rx=Math.max(0,w/2-(w<=760?62:110)),ry=Math.max(0,h/2-40);
+  // beams start from wherever he is: your mouse, or his spot in the middle
+  const box2=stage.getBoundingClientRect(),atMouse=riding||(macOrb&&awake&&pointerHere);
+  ox+=((atMouse?px-box2.left:w/2)-ox)*(calm?1:.25);oy+=((atMouse?py-box2.top:h/2)-oy)*(calm?1:.25);
   const spots=[];
   items.forEach((el,i)=>{
     const a=angle+i/items.length*Math.PI*2-Math.PI/2;
     const near=Math.sin(a)*.5+.5,size=.82+.2*near; // lower on the ring is closer to you
     const x=w/2+Math.cos(a)*Math.min(rx,370),y=h/2+Math.sin(a)*ry;
     const lit=now<el.freshUntil||(now<mentionedUntil&&mentioned.includes(el.title.toLowerCase()));
-    el.classList.toggle('lit',lit);const ex=w/2-x,ey=h/2-y,cut=Math.min(1,el.offsetWidth/2*(.82+.2*near)/(Math.abs(ex)||1),el.offsetHeight/2*(.82+.2*near)/(Math.abs(ey)||1));
+    el.classList.toggle('lit',lit);const ex=ox-x,ey=oy-y,cut=Math.min(1,el.offsetWidth/2*(.82+.2*near)/(Math.abs(ex)||1),el.offsetHeight/2*(.82+.2*near)/(Math.abs(ey)||1));
     spots.push({x:x+ex*cut,y:y+ey*cut,near,lit}); // stop at the card's edge
     el.style.opacity=(lit?1:.62+.38*near)*(.35+.65*lid);el.style.zIndex=near>.5?8:2;
     el.style.transform=`translate(${w/2+Math.cos(a)*Math.min(rx,370)-el.offsetWidth/2}px,${h/2+Math.sin(a)*ry-el.offsetHeight/2}px) scale(${size})`});
@@ -335,8 +368,8 @@ async function refresh(){
 }
 
 const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
-// The extra spellings are how speech recognition often writes "Bo".
-const HEARD=/\b(?:bowie|bowi|bo|beau|bow|boe)\b[\s,.!?]*(.*)/i,TYPED=/^(?:hey\s+)?(?:bowie|bo)\b[\s,.!?]*(.*)/i;
+// The extra spellings are how speech recognition often writes "Bo" and "Bowie".
+const HEARD=/\b(?:bowie|bowi|bowy|bowey|boey|buoy|bo|beau|bow|boe|(?:hey|hi|okay|ok) (?:boy|bowl|bowling))\b[\s,.!?]*(.*)/i,TYPED=/^(?:hey\s+)?(?:bowie|bo)\b[\s,.!?]*(.*)/i;
 const DISMISS=/^(?:go to sleep|sleep|stop|never ?mind|that's all|goodbye)[.!]?$/i;
 let ear,listening=false,speaking=false,busy=false;
 function hear(){if(listening&&!speaking&&!busy){try{ear.start()}catch(e){}}}
@@ -355,7 +388,7 @@ function turnOff(){
   if(listening){setVoice(false);stopMeter();ear.abort()}
   rest();silenced=true;speechSynthesis.cancel();speaking=false}
 function rest(){awakeUntil=0;log.replaceChildren()}
-function called(words){wake();if(DISMISS.test(words))rest();else if(words)send(words);else{add('Yes?');speak('Yes?')}}
+function called(words){wake();if(DISMISS.test(words))rest();else if(words)send(words)}
 mic.onclick=()=>{
   if(!Recognition){add('Voice needs Google Chrome.');return}
   if(!window.isSecureContext){add('Voice needs the secure address. Open this page with https:// at the start.');return}
