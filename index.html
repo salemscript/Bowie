@@ -62,8 +62,20 @@ input{flex:1;min-width:0;height:54px;border:0;outline:0;background:none;color:in
 input:focus-visible{outline:0}::placeholder{color:var(--soft);opacity:1}
 #mic{width:40px;height:40px;display:grid;place-items:center;border-radius:50%;color:var(--soft)}#mic:hover{color:var(--text)}
 #mic[aria-pressed=true]{background:var(--ice);color:#06203a}
-#quick{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+#quick{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:14px}
 #quick button{min-height:48px;border-radius:12px;background:var(--panel);font-size:15px}#quick button:hover{background:var(--hover)}
+#card{display:none;flex-direction:column;min-height:0;margin-bottom:16px;border-radius:16px;background:var(--panel);overflow:hidden}
+.showing #card{display:flex}.showing #about{display:none}.showing main #talk{flex:none;min-height:0;margin:0 0 16px}.showing main{justify-content:flex-start}.showing main #quick{margin-top:auto}
+.showing main #state{margin-bottom:4px}.showing main #log{max-height:76px}.showing main #log p{font-size:18px}.showing main #log p.you{display:none}
+#card .top{display:flex;align-items:center;gap:12px;padding:10px 10px 6px 20px}#card h2{flex:1;margin:0;font-size:22px;font-weight:500;line-height:1.25}
+#card .top button{flex:none;width:44px;height:44px;display:grid;place-items:center;color:var(--soft);border-radius:10px}#card .top button:hover{color:#fff;background:var(--hover)}
+#card .scroll{overflow-y:auto;padding:4px 20px 18px}
+#card figure{margin:0 0 14px}#card figure img{display:block;width:100%;height:min(210px,26vh);object-fit:contain;border-radius:10px;background:#081733}
+#card figcaption{margin-top:6px;color:var(--soft);font-size:14px}
+#card .thumbs{display:flex;gap:8px;margin:0 0 14px}#card .thumbs button{flex:1;min-width:0;height:48px;border-radius:8px;overflow:hidden;opacity:.7}#card .thumbs button:hover,#card .thumbs [aria-pressed=true]{opacity:1}#card .thumbs [aria-pressed=true]{outline:2px solid var(--ice);outline-offset:-2px}
+#card .thumbs img{width:100%;height:100%;object-fit:cover;display:block}
+#card .text{font-size:17px;line-height:1.6}#card .text p{margin:0 0 12px}#card .text h3{margin:18px 0 6px;font-size:17px;font-weight:600}#card .text ul{margin:0 0 12px;padding-left:20px}#card .text li{margin-bottom:4px}
+#card .from{margin:0;color:var(--soft);font-size:14px}#card .from a{color:var(--ice);text-decoration:underline;text-underline-offset:3px;margin-right:14px}
 #about{margin:14px 0 0;color:var(--soft);font-size:14px;text-align:center}
 #alerts time{display:none}
 #month{display:none;flex-direction:column;min-height:0;min-width:0;grid-column:1/-1}
@@ -90,7 +102,7 @@ input:focus-visible{outline:0}::placeholder{color:var(--soft);opacity:1}
 #detail .act{flex:none;margin:0}
 @media(min-width:1021px){body{height:100dvh;min-height:640px}}
 @media(max-width:1020px){#month{grid-area:1/1/2/3}#days{grid-auto-rows:88px}.col{display:contents}#board{grid-template-columns:1fr 1fr;grid-template-rows:auto;gap:16px}main{grid-area:1/1/2/3}#message{grid-area:3/1/4/3}#schedule{grid-area:4/1}#reminders{grid-area:4/2}#stocks{grid-area:5/1}#alerts{grid-area:5/2}#notes{grid-area:6/1/7/3}#talk{min-height:190px}.panel{min-height:170px}}
-@media(max-width:640px){header{padding:20px 20px 12px;align-items:flex-start}#side{flex-direction:column-reverse;align-items:flex-end;gap:2px}#power{width:64px;height:64px}#bubble{width:96px;height:96px}#board{display:flex;flex-direction:column;padding:0 20px 28px}.panel{min-height:0}#message{order:1}#alerts{order:2}#schedule{order:3}#reminders{order:4}#stocks{order:5}#notes{order:6}.cal header{padding:20px 20px 12px}#month .bar{flex-wrap:wrap}.cal #talk{order:-1;flex:0 0 100%}#month h2{flex:1;min-width:0}#foot{flex-direction:column-reverse;align-items:stretch}.cal #message{width:auto}#detail{flex:none}#days{grid-auto-rows:58px}#date,#sky,nav{font-size:14px}.day{padding:4px}.day span{width:6px;height:6px;border-radius:50%;background:var(--ice);font-size:0}.day span.r{background:var(--gold)}.day .more{display:none}.day.today>b{margin-left:0;padding:0 5px}.week span{padding-left:4px}#month h2{font-size:20px}#month .bar button{padding:0 10px}#side nav{gap:14px}#side nav{white-space:nowrap}#quick{grid-template-columns:1fr 1fr}#log p{font-size:20px}}
+@media(max-width:640px){header{padding:20px 20px 12px;align-items:flex-start}#side{flex-direction:column-reverse;align-items:flex-end;gap:2px}#power{width:64px;height:64px}#bubble{width:96px;height:96px}#board{display:flex;flex-direction:column;padding:0 20px 28px}.panel{min-height:0}#message{order:1}#alerts{order:2}#schedule{order:3}#reminders{order:4}#stocks{order:5}#notes{order:6}.cal header{padding:20px 20px 12px}#month .bar{flex-wrap:wrap}.cal #talk{order:-1;flex:0 0 100%}#month h2{flex:1;min-width:0}#foot{flex-direction:column-reverse;align-items:stretch}.cal #message{width:auto}#detail{flex:none}#days{grid-auto-rows:58px}#date,#sky,nav{font-size:14px}.day{padding:4px}.day span{width:6px;height:6px;border-radius:50%;background:var(--ice);font-size:0}.day span.r{background:var(--gold)}.day .more{display:none}.day.today>b{margin-left:0;padding:0 5px}.week span{padding-left:4px}#month h2{font-size:20px}#month .bar button{padding:0 10px}#side nav{gap:14px}#side nav{white-space:nowrap}#quick{grid-template-columns:repeat(3,1fr)}#card .scroll{max-height:none}#card figure img{height:220px}#log p{font-size:20px}}
 </style>
 <body>
 <header>
@@ -108,9 +120,10 @@ input:focus-visible{outline:0}::placeholder{color:var(--soft);opacity:1}
   </div>
   <main>
     <div id="talk"><div id="state"><i></i><span></span></div><div id="log" aria-live="polite"></div></div>
+    <section id="card" aria-label="What Bowie found"><div class="top"><h2></h2><button aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="scroll" tabindex="0"></div></section>
     <div id="ask"><span></span><button id="yes">Yes</button><button id="no">No</button></div>
-    <div id="quick"><button data-say="Brief me">Brief me</button><button data-type="Remind me to ">Add reminder</button><button data-type="Schedule ">Add event</button><button data-say="Study mode">Study mode</button></div>
-    <p id="about">Demo with sample data and scripted replies. The full version runs on a Mac.</p>
+    <div id="quick"><button data-say="Brief me">Brief me</button><button data-type="Research ">Research</button><button data-type="Remind me to ">Reminder</button><button data-type="Schedule ">Event</button><button data-say="Study mode">Study mode</button></div>
+    <p id="about">Demo with sample data. Research answers come from Wikipedia. The full version runs on a Mac.</p>
   </main>
   <section id="month" aria-label="Month calendar">
     <div class="bar"><h2 aria-live="polite"></h2><button id="today">Today</button><button id="prev" aria-label="Previous month"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 6l-6 6 6 6"/></svg></button><button id="nextm" aria-label="Next month"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.500 6l6 6-6 6"/></svg></button></div>
@@ -126,7 +139,24 @@ input:focus-visible{outline:0}::placeholder{color:var(--soft);opacity:1}
 <script>
 const $=id=>document.getElementById(id),log=$('log'),box=$('said'),mic=$('mic'),eye=$('bubble');
 const MAC=false,calm=matchMedia('(prefers-reduced-motion:reduce)').matches,page=document.body.classList;
-// Stand-in for the real Bowie server. Nothing here leaves the page.
+// Stand-in for the real Bowie server. Only research questions leave the page: they go to Wikipedia.
+let card=null;
+async function wiki(params){
+  const r=await fetch('https://en.wikipedia.org/w/api.php?'+new URLSearchParams({action:'query',format:'json',origin:'*',...params}));
+  return Object.values(((await r.json()).query||{}).pages||{})}
+async function research(topic){
+  let found;
+  try{[found]=await wiki({generator:'search',gsrsearch:topic,gsrlimit:1,prop:'extracts|pageimages|info',exintro:1,explaintext:1,piprop:'thumbnail',pithumbsize:900,inprop:'url'})}
+  catch(e){return "I couldn't reach Wikipedia just now."}
+  if(!found||!found.extract)return `I couldn't find anything on ${topic}.`;
+  const images=found.thumbnail?[{src:found.thumbnail.source,caption:''}]:[];
+  try{const more=await wiki({generator:'images',titles:found.title,gimlimit:30,prop:'imageinfo',iiprop:'url|mime|size',iiurlwidth:800});
+    const first=found.thumbnail?decodeURIComponent(found.thumbnail.source):'';
+    for(const f of more){const i=(f.imageinfo||[])[0],name=f.title.replace(/^File:|\.\w+$/g,'');
+      if(i&&i.mime==='image/jpeg'&&i.width>400&&images.length<4&&!first.includes(f.title.replace(/^File:/,'').replace(/ /g,'_')))images.push({src:i.thumburl||i.url,caption:name.replace(/_/g,' ')})}}catch(e){}
+  let text=found.extract.slice(0,1300);if(found.extract.length>1300)text=text.slice(0,text.lastIndexOf('. ')+1);
+  card={title:found.title,text,images,sources:[{title:'Wikipedia: '+found.title,url:found.fullurl}]};
+  return `Here's what I found on ${found.title}.`}
 const at=(days,h,m=0)=>{const d=new Date();d.setDate(d.getDate()+days);d.setHours(h,m,0,0);return d.toISOString()};
 const soon=h=>new Date(Math.ceil(Date.now()/36e5+h)*36e5).toISOString();
 const big=t=>t[0].toUpperCase()+t.slice(1);
@@ -169,6 +199,8 @@ async function reply(said){
     demo.events.push([at(day,...c),big(m[1])]);demo.events.sort((a,b)=>new Date(a[0])-new Date(b[0]));
     return 'Done. It is on the calendar.'}
   if(m=t.match(/^remember (?:to )?(.+)$/i)){demo.notes.unshift(big(m[1]));return 'Noted.'}
+  if(m=t.match(/^(?:research|look up|search(?: for)?|tell me about|explain|show me(?: (?:pictures|images|photos) of)?) (?!my\b|me\b)(.+)$/i))return research(m[1]);
+  if(/^research$/i.test(t))return 'Give me a topic, like "Research heat exchangers".';
   if(/^schedule\b/i.test(t))return 'In this demo, try "Schedule office hours tomorrow at 3pm".';
   if(/^remind\b/i.test(t))return 'Try "Remind me to call Sam in 1 minute".';
   if(/^study mode$/i.test(t)){demo.panels.song='Focus playlist';readPanels();return 'Study mode is on. On a Mac, I would open your apps, lower the volume and start this playlist.'}
@@ -184,9 +216,10 @@ async function reply(said){
   if(/reminders?$/i.test(t))return demo.reminders.length?'Your reminders: '+demo.reminders.map(r=>r.text).join('; ')+'.':'No reminders.';
   if(/notes?$/i.test(t))return 'Your notes: '+demo.notes.join('; ')+'.';
   if(m=t.match(/^open (.+)$/i))return `On a Mac, I would open ${m[1]} now.`;
+  if(m=t.match(/^(?:what|who|where|when|why|how)(?:'s| is| are| was| were| do| does| did| can)? (?:(?:a|an|the) )?(.+)$/i))return research(m[1]);
   return 'This demo only knows a few requests. Try one of the buttons below.'}
 async function post(u,d={}){
-  if(u==='/chat')return {reply:await reply(d.said)};
+  if(u==='/chat'){card=null;const r=await reply(d.said);return {reply:r,card}}
   if(u==='/pending')return {question:demo.question};
   if(u==='/answer'){demo.question=null;demo.answer(d.ok);return {}}
   if(u==='/panels')return demo.panels;
@@ -503,6 +536,33 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&isAwake())sleep()});
 (async()=>{try{if(!Recognition||choice()==='0')return;
   if((await navigator.permissions.query({name:'microphone'})).state==='granted')startVoice(true)}catch(e){}})();
 
+// ---------- showing things: pictures, text and sources in the middle ----------
+const safeLink=u=>{try{const x=new URL(u);return x.protocol==='https:'||x.protocol==='http:'?x.href:''}catch(e){return ''}};
+function bold(el,text){text.split(/\*\*(.+?)\*\*/g).forEach((t,i)=>{if(t)el.append(i%2?make('strong','',t):t)});return el}
+function prose(text){ // headings, bullets, bold and paragraphs; everything else stays plain text
+  const out=make('div','text');let list=null;
+  for(const raw of text.split(/\n+/)){const line=raw.trim(),m=line.match(/^[-*\u2022]\s+(.*)/);if(!line)continue;
+    if(m){if(!list)out.append(list=make('ul'));list.append(bold(make('li'),m[1]));continue}
+    list=null;const h=line.match(/^#+\s+(.*)/);out.append(h?bold(make('h3'),h[1]):bold(make('p'),line))}
+  return out}
+function present(card){
+  if(!card||!card.title)return;
+  if(page.contains('cal'))showCalendar(false);
+  const body=$('card').querySelector('.scroll'),pics=(card.images||[]).filter(i=>safeLink(i.src));
+  $('card').querySelector('h2').textContent=card.title;body.replaceChildren();
+  if(pics.length){
+    const fig=make('figure'),img=make('img'),cap=make('figcaption'),row=make('div','thumbs');
+    const look=n=>{img.src=pics[n].src;img.alt=pics[n].caption||card.title;cap.textContent=pics[n].caption||'';[...row.children].forEach((b,i)=>b.setAttribute('aria-pressed',i===n))};
+    img.onerror=()=>fig.remove();fig.append(img,cap);body.append(fig);
+    if(pics.length>1){pics.forEach((p,i)=>{const b=make('button'),t=make('img');t.src=p.src;t.alt='';t.onerror=()=>b.remove();b.setAttribute('aria-label','Show picture '+(i+1));b.onclick=()=>look(i);b.append(t);row.append(b)});body.append(row)}
+    look(0)}
+  if(card.text)body.append(prose(card.text));
+  const links=(card.sources||[]).filter(s=>safeLink(s.url));
+  if(links.length){const p=make('p','from',links.length>1?'Sources: ':'Source: ');links.forEach(s=>{const a=make('a','',s.title||new URL(s.url).hostname);a.href=safeLink(s.url);a.target='_blank';a.rel='noopener noreferrer';p.append(a)});body.append(p)}
+  page.add('showing');body.scrollTop=0}
+function closeCard(){page.remove('showing')}
+$('card').querySelector('.top button').onclick=closeCard;
+
 // ---------- talking ----------
 function approve(question){
   return new Promise(done=>{
@@ -511,6 +571,7 @@ function approve(question){
     $('yes').onclick=()=>end(true);$('no').onclick=()=>end(false)})}
 async function send(text){
   if(!text||busy)return;
+  if(/^(?:close|clear|hide)(?: that| this| it| the card)?[.!]?$/i.test(text)&&page.contains('showing')){box.value='';closeCard();return}
   const view=text.match(/^(?:show|open|close|hide)(?: me)?(?: my| the)? (?:full )?(calendar|month|dashboard)[.!]?$/i);
   if(view){box.value='';wake();showCalendar(!/^(close|hide)/i.test(text)&&!/dashboard/i.test(view[1]));play('done');return}
   silenced=false;busy=true;box.value='';add(text,'you');play('think');
@@ -519,7 +580,7 @@ async function send(text){
     if(asking)return;asking=true;
     try{const q=(await post('/pending')).question;if(q)await post('/answer',{ok:await approve(q)})}catch(e){}
     asking=false},400);
-  try{reply=(await post('/chat',{said:text})).reply;add(reply);play('done');mention(reply)}
+  try{const got=await post('/chat',{said:text});reply=got.reply;present(got.card);add(reply);play('done');mention(reply)}
   catch(e){add('Something went wrong. Reload the page and try again.')}
   clearInterval(timer);$('ask').style.display='none';
   busy=false;if(reply)speak(reply);hear();justAsked=true;refresh();readStocks()}
