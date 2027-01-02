@@ -20,7 +20,8 @@ nav>*{min-height:44px;display:flex;align-items:center;color:var(--soft)}nav>*:ho
 #mute .off,#mute.muted .on{display:none}#mute.muted .off{display:inline}
 #power{position:relative;flex:none;width:80px;height:80px;border-radius:50%}
 #bubble{position:absolute;left:50%;top:50%;translate:-50% -50%;width:120px;height:120px;pointer-events:none}
-#board{flex:1;min-height:0;display:grid;grid-template-columns:300px minmax(0,1fr) 300px;grid-template-rows:minmax(0,3fr) minmax(0,2fr) auto;gap:20px 36px;padding:0 40px 36px}
+#board{flex:1;min-height:0;display:grid;grid-template-columns:300px minmax(0,1fr) 300px;grid-template-rows:minmax(0,1fr);gap:16px 36px;padding:0 40px 36px}
+.col{display:flex;flex-direction:column;gap:16px;min-height:0}
 .panel{background:var(--panel);border-radius:14px;padding:16px 10px 10px;display:flex;flex-direction:column;min-height:0}
 .panel h2{display:flex;justify-content:space-between;gap:10px;margin:0 10px 8px;font-size:15px;font-weight:600}
 .panel h2 span{font-weight:400;color:var(--soft)}
@@ -38,9 +39,11 @@ li.open{background:var(--hover);border-radius:9px}
 .empty{padding:8px 10px;color:var(--soft);font-size:15px}
 #alerts .row{border-left:3px solid var(--gold);border-radius:0 9px 9px 0;margin-bottom:6px;background:#122a52}
 #alerts .row button{flex:none;width:32px;height:32px;display:grid;place-items:center;color:var(--soft)}#alerts .row button:hover{color:#fff}
-#schedule{grid-area:1/1}#notes{grid-area:2/1}#reminders{grid-area:1/3}#alerts{grid-area:2/3/4/4}#message{grid-area:3/1}
+#schedule{flex:3}#notes{flex:2}#alerts{flex:1.1}#reminders{flex:.95}#stocks{flex:1}
+#stocks h2 button{color:var(--ice);font-weight:400}#stocks h2 button:hover{color:#fff}#stocks h2 span{flex:1}
+.row em{flex:none;min-width:66px;text-align:right;font-style:normal;font-size:14px;color:var(--soft);font-variant-numeric:tabular-nums}.up em{color:#86e5b8}.down em{color:#ffa3a3}
 #message p{margin:0 0 10px 12px;line-height:1.35}#message p b{display:block;font-weight:400;font-size:14px;color:var(--soft)}
-main{grid-area:1/2/4/3;display:flex;flex-direction:column;min-height:0;width:100%;max-width:640px;margin:0 auto}
+main{display:flex;flex-direction:column;min-height:0;width:100%;max-width:640px;margin:0 auto}
 #talk{flex:1;min-height:150px;display:flex;flex-direction:column;justify-content:center;text-align:center}
 #state{display:flex;justify-content:center;align-items:center;gap:9px;min-height:24px;margin-bottom:16px;color:var(--soft)}
 #state i{flex:none;width:9px;height:9px;border-radius:50%;border:1.5px solid var(--soft)}
@@ -62,21 +65,46 @@ input:focus-visible{outline:0}::placeholder{color:var(--soft);opacity:1}
 #quick{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
 #quick button{min-height:48px;border-radius:12px;background:var(--panel);font-size:15px}#quick button:hover{background:var(--hover)}
 #about{margin:14px 0 0;color:var(--soft);font-size:14px;text-align:center}
+#alerts time{display:none}
+#month{display:none;flex-direction:column;min-height:0;min-width:0;grid-column:1/-1}
+.cal #month{display:flex}.cal main,.cal .col{display:none}
+.cal header{padding:18px 40px 12px}.cal #sky{display:none}
+.cal #talk{flex:1;min-width:0;min-height:0;display:block}.cal #state{margin-bottom:0}
+.cal #log{max-height:50px}.cal #log p{font-size:17px}.cal #log p.you{display:none}
+#month .bar{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+#foot{display:flex;gap:24px;align-items:flex-end;margin-top:12px}.cal #message{flex:none;width:300px}.cal #ask{margin:10px 0 0}
+#month h2{min-width:220px;margin:0;font-size:24px;font-weight:400}
+#month .bar button{min-width:44px;height:44px;padding:0 14px;border-radius:10px;background:var(--panel);display:grid;place-items:center}#month .bar button:hover{background:var(--hover)}
+.week,#days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.week{margin-bottom:4px;color:var(--soft);font-size:14px}.week span{padding-left:8px}
+#days{flex:1;min-height:0;grid-auto-rows:minmax(0,1fr)}
+.day{display:flex;flex-direction:column;align-items:stretch;gap:1px;min-height:0;overflow:hidden;padding:4px 7px;border-radius:8px;background:var(--panel);text-align:left;font-size:13px;line-height:15px}
+.day:hover{background:var(--hover)}.day.other{background:none;color:var(--soft)}
+.day.past{color:var(--soft)}.day>b{font-weight:500;font-size:14px;line-height:18px}
+.day.today>b{align-self:flex-start;margin:-1px 0 0 -3px;padding:0 7px;border-radius:10px;background:var(--ice);color:#06203a}
+.day[aria-pressed=true]{outline:2px solid var(--ice);outline-offset:-2px}
+.day span{flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.day span.r{color:var(--gold)}.day .more{color:var(--soft)}
+#detail{flex:1;min-width:0;display:flex;gap:16px;align-items:flex-start;padding:12px 14px 12px 18px;border-radius:14px;background:var(--panel)}
+#detail div{flex:1;min-width:0;max-height:76px;overflow-y:auto}#detail b{display:block;font-weight:600;font-size:15px}
+#detail p{display:inline-block;width:250px;max-width:100%;margin:2px 12px 0 0;font-size:15px;vertical-align:top;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#detail time{display:inline-block;min-width:84px;color:var(--soft)}
+#detail .act{flex:none;margin:0}
 @media(min-width:1021px){body{height:100dvh;min-height:640px}}
-@media(max-width:1020px){#board{grid-template-columns:1fr 1fr;grid-template-rows:auto;gap:16px}main{grid-area:1/1/2/3}#message{grid-area:3/1/4/3}#schedule{grid-area:4/1}#reminders{grid-area:4/2}#notes{grid-area:5/1}#alerts{grid-area:5/2}#talk{min-height:190px}.panel{min-height:170px}}
-@media(max-width:640px){header{padding:20px 20px 12px;align-items:flex-start}#side{flex-direction:column-reverse;align-items:flex-end;gap:2px}#power{width:64px;height:64px}#bubble{width:96px;height:96px}#board{display:flex;flex-direction:column;padding:0 20px 28px}.panel{min-height:0}#message{order:1}#alerts{order:2}#schedule{order:3}#reminders{order:4}#notes{order:5}#quick{grid-template-columns:1fr 1fr}#log p{font-size:20px}}
+@media(max-width:1020px){#month{grid-area:1/1/2/3}#days{grid-auto-rows:88px}.col{display:contents}#board{grid-template-columns:1fr 1fr;grid-template-rows:auto;gap:16px}main{grid-area:1/1/2/3}#message{grid-area:3/1/4/3}#schedule{grid-area:4/1}#reminders{grid-area:4/2}#stocks{grid-area:5/1}#alerts{grid-area:5/2}#notes{grid-area:6/1/7/3}#talk{min-height:190px}.panel{min-height:170px}}
+@media(max-width:640px){header{padding:20px 20px 12px;align-items:flex-start}#side{flex-direction:column-reverse;align-items:flex-end;gap:2px}#power{width:64px;height:64px}#bubble{width:96px;height:96px}#board{display:flex;flex-direction:column;padding:0 20px 28px}.panel{min-height:0}#message{order:1}#alerts{order:2}#schedule{order:3}#reminders{order:4}#stocks{order:5}#notes{order:6}.cal header{padding:20px 20px 12px}#month .bar{flex-wrap:wrap}.cal #talk{order:-1;flex:0 0 100%}#month h2{flex:1;min-width:0}#foot{flex-direction:column-reverse;align-items:stretch}.cal #message{width:auto}#detail{flex:none}#days{grid-auto-rows:58px}#date,#sky,nav{font-size:14px}.day{padding:4px}.day span{width:6px;height:6px;border-radius:50%;background:var(--ice);font-size:0}.day span.r{background:var(--gold)}.day .more{display:none}.day.today>b{margin-left:0;padding:0 5px}.week span{padding-left:4px}#month h2{font-size:20px}#month .bar button{padding:0 10px}#side nav{gap:14px}#side nav{white-space:nowrap}#quick{grid-template-columns:1fr 1fr}#log p{font-size:20px}}
 </style>
 <body>
 <header>
   <div><div id="clock"></div><div id="date"></div><div id="sky"><span id="p-weather"></span><span id="p-battery"></span><span id="p-song"></span></div></div>
-  <div id="side"><nav><button id="mute"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path class="on" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/><path class="off" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button><a href="https://jackchobanian.com">Portfolio</a></nav>
+  <div id="side"><nav><button id="toggle">Calendar</button><button id="mute"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path class="on" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/><path class="off" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button><a href="https://jackchobanian.com">Portfolio</a></nav>
   <button id="power" aria-label="Wake Bowie"><canvas id="bubble" width="360" height="360" aria-hidden="true"></canvas></button></div>
 </header>
 <div id="board">
+  <div class="col">
   <section class="panel" id="schedule"><h2>Schedule</h2><ul></ul></section>
   <section class="panel" id="notes"><h2>Notes</h2><ul></ul></section>
   <div id="message"><p><b>Next up</b><span id="next"></span></p>
     <form><input id="said" aria-label="Message Bowie" placeholder="Message Bowie" autocomplete="off"><button id="mic" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3"/></svg></button></form>
+  </div>
   </div>
   <main>
     <div id="talk"><div id="state"><i></i><span></span></div><div id="log" aria-live="polite"></div></div>
@@ -84,20 +112,41 @@ input:focus-visible{outline:0}::placeholder{color:var(--soft);opacity:1}
     <div id="quick"><button data-say="Brief me">Brief me</button><button data-type="Remind me to ">Add reminder</button><button data-type="Schedule ">Add event</button><button data-say="Study mode">Study mode</button></div>
     <p id="about">Demo with sample data and scripted replies. The full version runs on a Mac.</p>
   </main>
-  <section class="panel" id="reminders"><h2>Reminders</h2><ul></ul></section>
+  <section id="month" aria-label="Month calendar">
+    <div class="bar"><h2 aria-live="polite"></h2><button id="today">Today</button><button id="prev" aria-label="Previous month"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 6l-6 6 6 6"/></svg></button><button id="nextm" aria-label="Next month"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.500 6l6 6-6 6"/></svg></button></div>
+    <div class="week" aria-hidden="true"></div><div id="days"></div>
+    <div id="foot"><div id="detail"><div></div><button class="act">Add event</button></div></div>
+  </section>
+  <div class="col side">
   <section class="panel" id="alerts"><h2>Notifications</h2><ul aria-live="polite"></ul></section>
+  <section class="panel" id="reminders"><h2>Reminders</h2><ul></ul></section>
+  <section class="panel" id="stocks"><h2>Stocks <span></span><button data-type="Watch ">Add</button></h2><ul></ul></section>
+  </div>
 </div>
 <script>
 const $=id=>document.getElementById(id),log=$('log'),box=$('said'),mic=$('mic'),eye=$('bubble');
-const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,page=document.body.classList;
+const MAC=false,calm=matchMedia('(prefers-reduced-motion:reduce)').matches,page=document.body.classList;
 // Stand-in for the real Bowie server. Nothing here leaves the page.
 const at=(days,h,m=0)=>{const d=new Date();d.setDate(d.getDate()+days);d.setHours(h,m,0,0);return d.toISOString()};
 const soon=h=>new Date(Math.ceil(Date.now()/36e5+h)*36e5).toISOString();
 const big=t=>t[0].toUpperCase()+t.slice(1);
 let ids=3;
-const demo={events:[[soon(1),'Study group'],[at(1,10),'Tutoring'],[at(1,14),'Gym'],[at(1,18,30),'Family dinner'],[at(2,23,59),'Thermo homework due']],
+function plan(){ // a made-up student's term: weekly classes plus a few one-offs
+  const weekly={0:[[11,0,'Meal prep'],[18,30,'Family dinner']],1:[[10,0,'Heat transfer'],[13,0,'Process control'],[16,30,'Gym'],[23,59,'Thermo homework due']],2:[[9,0,'Organic chemistry'],[15,0,'Tutoring']],
+    3:[[10,0,'Heat transfer'],[13,0,'Process control'],[16,30,'Gym']],4:[[9,0,'Organic chemistry'],[15,0,'Tutoring'],[18,0,'AIChE meeting']],5:[[10,0,'Unit ops lab'],[16,30,'Gym']],6:[[10,0,'Long run']]};
+  const once={5:[14,0,'Dentist'],9:[19,0,'Concert'],12:[17,0,'Lab report due'],17:[13,0,'Heat transfer midterm'],20:[12,0,'Career fair'],24:[11,0,'Process control midterm'],27:[8,0,'Hiking trip']};
+  const out=[[soon(1),'Study group']];
+  for(let n=-40;n<=75;n++){const d=new Date();d.setDate(d.getDate()+n);for(const [h,m,t] of weekly[d.getDay()])out.push([at(n,h,m),t]);if(once[n])out.push([at(n,once[n][0],once[n][1]),once[n][2]])}
+  return out.sort((a,b)=>new Date(a[0])-new Date(b[0]))}
+const ahead=()=>demo.events.filter(([w])=>new Date(w)>Date.now());
+function daysTo(t){ // today, tomorrow, or a date like Jan 14
+  if(/^today$/i.test(t))return 0;if(/^tomorrow$/i.test(t))return 1;
+  const y=new Date().getFullYear(),now=new Date().setHours(0,0,0,0);let d=new Date(`${t} ${y}`);
+  if(isNaN(d))return null;if(d<now)d=new Date(`${t} ${y+1}`);return Math.round((d-now)/864e5)}
+const demo={events:plan(),
   notes:['Rerun chiller sim','Idea: phone app','Lab partner prefers mornings'],
   reminders:[{id:1,text:'Print lab report',due:at(1,9)},{id:2,text:'Email lab partner',due:null},{id:3,text:'Update resume',due:null}],
+  prices:{AAPL:[241.18,.84],NVDA:[187.42,5.31],MSFT:[498.07,-.46],TSLA:[388.9,-2.12],AMZN:[229.55,1.07],GOOGL:[312.6,.35],META:[655.2,-1.28]},watching:['AAPL','NVDA','MSFT','TSLA'],
   question:null,answer:null,panels:{weather:'68° Clear',battery:'82%',song:null}};
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 function clock(t){const m=t.match(/^(\d{1,2})(?::(\d\d))? ?(am|pm)$/i);
@@ -112,19 +161,25 @@ async function reply(said){
     else if(c||m[2]){due=at(/tomorrow/i.test(m[2]||'')?1:0,...(c||[9,0]));if(new Date(due)<Date.now())due=at(1,...(c||[9,0]))}
     demo.reminders.push({id:++ids,text:big(m[1]),due});
     return due?`I'll remind you: ${m[1]}, ${when(due)}.`:`Added to your reminders: ${m[1]}.`}
-  if(m=t.match(/^(?:schedule|add|put) (.+?) (today|tomorrow)(?: at)? (.+)$/i)){
+  if(m=t.match(/^(?:schedule|add|put) (.+?) (today|tomorrow|on [a-z]{3,9} \d{1,2})(?: at)? (.+)$/i)){
     const c=clock(m[3]);if(!c)return "That time doesn't look right. Try 3pm or 10:30am.";
-    demo.question=`Add "${m[1]}" ${m[2].toLowerCase()} at ${m[3]} to your calendar?`;
+    const day=daysTo(m[2].replace(/^on /i,''));if(day===null)return 'I don\'t know that date. Try "on Jan 14".';
+    demo.question=`Add "${m[1]}" ${/^on/i.test(m[2])?m[2]:m[2].toLowerCase()} at ${m[3]} to your calendar?`;
     if(!await new Promise(r=>demo.answer=r))return 'Very well. Nothing was added.';
-    demo.events.push([at(/tomorrow/i.test(m[2])?1:0,...c),big(m[1])]);demo.events.sort((a,b)=>new Date(a[0])-new Date(b[0]));
+    demo.events.push([at(day,...c),big(m[1])]);demo.events.sort((a,b)=>new Date(a[0])-new Date(b[0]));
     return 'Done. It is on the calendar.'}
   if(m=t.match(/^remember (?:to )?(.+)$/i)){demo.notes.unshift(big(m[1]));return 'Noted.'}
   if(/^schedule\b/i.test(t))return 'In this demo, try "Schedule office hours tomorrow at 3pm".';
   if(/^remind\b/i.test(t))return 'Try "Remind me to call Sam in 1 minute".';
   if(/^study mode$/i.test(t)){demo.panels.song='Focus playlist';readPanels();return 'Study mode is on. On a Mac, I would open your apps, lower the volume and start this playlist.'}
   if(/^good ?night$/i.test(t)){demo.panels.song=null;readPanels();return 'Good night. On a Mac, I would pause the music and mute the sound.'}
+  if(m=t.match(/^(?:watch|track) (?:stock )?([a-z.]{1,6})$/i)||t.match(/^add ([a-z.]{1,6}) to (?:my )?(?:stocks|watchlist)$/i)){const s=m[1].toUpperCase();
+    if(!demo.prices[s])return `This demo only has sample prices for ${Object.keys(demo.prices).join(', ')}.`;
+    if(!demo.watching.includes(s))demo.watching.push(s);return `Watching ${s}.`}
+  if(/^watch\b/i.test(t))return 'Try a ticker, like "Watch AMZN".';
+  if(/stocks?|watchlist/i.test(t))return demo.watching.length?'In sample prices, '+demo.watching.map(s=>`${s} is ${demo.prices[s][1]<0?'down':'up'} ${Math.abs(demo.prices[s][1])}%`).join(', ')+'.':'You are not watching any stocks.';
   if(/weather|battery/i.test(t))return `It is ${demo.panels.weather}, and the battery is at ${demo.panels.battery}. Both are sample values.`;
-  if(/brief|today|calendar|coming up|schedule/i.test(t)){const [a,...rest]=demo.events,n=demo.reminders.length;
+  if(/brief|today|calendar|coming up|schedule/i.test(t)){const [a,...rest]=ahead(),n=demo.reminders.length;
     return `Next is ${a[1]}, ${when(a[0])}. After that, ${rest.slice(0,2).map(([w,x])=>`${x}, ${when(w)}`).join(', then ')}. You have ${n} reminder${n===1?'':'s'}.`}
   if(/reminders?$/i.test(t))return demo.reminders.length?'Your reminders: '+demo.reminders.map(r=>r.text).join('; ')+'.':'No reminders.';
   if(/notes?$/i.test(t))return 'Your notes: '+demo.notes.join('; ')+'.';
@@ -135,9 +190,12 @@ async function post(u,d={}){
   if(u==='/pending')return {question:demo.question};
   if(u==='/answer'){demo.question=null;demo.answer(d.ok);return {}}
   if(u==='/panels')return demo.panels;
+  if(u==='/month')return {note:'',events:demo.events.filter(([w])=>new Date(w)>=new Date(d.start+'T00:00')&&new Date(w)<new Date(d.end+'T00:00'))};
+  if(u==='/stocks')return {note:'sample prices',list:demo.watching.map(s=>({symbol:s,price:demo.prices[s][0],change:demo.prices[s][1],fresh:true}))};
+  if(u==='/unwatch'){demo.watching=demo.watching.filter(s=>s!==d.symbol);return {}}
   if(u==='/remind'){demo.reminders.push({id:++ids,text:d.text,due:d.due||null});return {}}
   if(u==='/done'){demo.reminders=demo.reminders.filter(r=>r.id!==d.id);return {}}
-  return {events:demo.events.slice(0,8),notes:demo.notes.slice(0,6),
+  return {events:ahead().slice(0,6),notes:demo.notes.slice(0,6),
     reminders:[...demo.reminders].sort((a,b)=>(a.due?+new Date(a.due):9e15)-(b.due?+new Date(b.due):9e15))}}
 
 function add(t,c){ // only the latest exchange stays on screen
@@ -155,10 +213,11 @@ function away(ms){const m=Math.ceil(ms/6e4);return m<60?m+' min':m<1440?Math.flo
 function make(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e}
 function fill(id,rows,empty){
   const ul=$(id).querySelector('ul');
-  ul.replaceChildren(...rows.map(({text,time,late,box:tick,pick,act})=>{
+  ul.replaceChildren(...rows.map(({text,time,late,box:tick,pick,act,change})=>{
     const li=make('li'),b=make('button','row'),key=id+text+(time||'');
     if(tick)b.append(make('i'));
     b.append(make('span','',text));if(time)b.append(make('time','',time));
+    if(change!=null){b.append(make('em','',(change<0?'\u2212':'+')+Math.abs(change).toFixed(2)+'%'));li.classList.add(change<0?'down':'up')}
     if(late)li.classList.add('late');
     if(performance.now()<mentionedUntil&&mentioned.includes(text.toLowerCase()))li.classList.add('lit');
     li.append(b);
@@ -175,12 +234,66 @@ function draw(){
     return {text:t,time:when(w),act:w.length>10&&early>now?'Remind me 15 min before':'Add to reminders',pick:()=>remind(t,w.length>10&&early>now?early.toISOString():null)}}),data.calendar||'Nothing scheduled.');
   fill('notes',data.notes.map(n=>({text:n,act:'Make it a reminder',pick:()=>remind(n,null)})),'Say "remember" and a thought.');
   fill('reminders',data.reminders.map(r=>({text:r.text,time:r.due?when(r.due):'',late:r.due&&new Date(r.due)<now,box:true,pick:async()=>{await post('/done',{id:r.id});play('done');refresh()}})),'Say "remind me to" and a task.');
+  fill('stocks',stocks.list.map(s=>({text:s.symbol,time:s.price==null?'No price':'$'+s.price.toFixed(2),change:s.change,act:'Stop watching',pick:async()=>{await post('/unwatch',{symbol:s.symbol});readStocks()}})),'Say "watch" and a ticker, like AAPL.');
+  $('stocks').querySelector('h2 span').textContent=stocks.note;
   const next=data.events.find(([w])=>w.length>10&&new Date(w)>now);
   $('next').textContent=next?`${next[1]} in ${away(new Date(next[0])-now)}`:'Nothing scheduled'}
 function mention(text){mentioned=text.toLowerCase();mentionedUntil=performance.now()+7000;draw();setTimeout(draw,7100)}
 
+// ---------- the whole month ----------
+const pad=n=>String(n).padStart(2,'0'),iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+let shown=new Date(),picked=iso(new Date()),monthData={events:[],note:''},monthAsk=0;shown.setDate(1);
+$('month').querySelector('.week').append(...[...Array(7)].map((_,i)=>make('span','',new Date(2023,0,1+i).toLocaleDateString([],{weekday:'short'}))));
+const short=d=>d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}).replace(':00','').replace(/\s?([AP])M/i,(_,x)=>x.toLowerCase());
+function plans(){ // every day's events and reminders, keyed by date
+  const by={},put=(day,x)=>(by[day]=by[day]||[]).push(x);
+  for(const [w,t] of monthData.events)w.length===10?put(w,{at:0,text:t,time:'All day',tiny:''}):put(iso(new Date(w)),{at:+new Date(w),text:t,time:clockTime(new Date(w)),tiny:short(new Date(w))+' '});
+  for(const r of data.reminders)if(r.due)put(iso(new Date(r.due)),{at:+new Date(r.due),text:r.text,time:clockTime(new Date(r.due)),tiny:'',r:true});
+  for(const k in by)by[k].sort((a,b)=>a.at-b.at);
+  return by}
+function drawMonth(){
+  if(!page.contains('cal'))return;
+  const y=shown.getFullYear(),m=shown.getMonth(),lead=shown.getDay(),count=Math.ceil((lead+new Date(y,m+1,0).getDate())/7)*7,by=plans(),now=iso(new Date());
+  $('month').querySelector('h2').textContent=shown.toLocaleDateString([],{month:'long',year:'numeric'});
+  const focus=document.activeElement&&document.activeElement.dataset.day;
+  $('days').replaceChildren(...[...Array(count)].map((_,i)=>{
+    const d=new Date(y,m,1-lead+i),k=iso(d),all=by[k]||[],b=make('button','day'+(d.getMonth()!==m?' other':'')+(k===now?' today':k<now?' past':''));
+    b.dataset.day=k;b.setAttribute('aria-pressed',k===picked);b.setAttribute('aria-label',`${d.toLocaleDateString([],{weekday:'long',month:'long',day:'numeric'})}, ${all.length||'no'} plan${all.length===1?'':'s'}`);
+    const room=matchMedia('(max-width:640px)').matches?4:Math.max(1,Math.floor(($('days').clientHeight/(count/7)-28)/16));
+    b.append(make('b','',String(d.getDate())),...all.slice(0,all.length>room?room-1:room).map(x=>make('span',x.r?'r':'',x.tiny+x.text)));
+    if(all.length>room)b.append(make('span','more',`+${all.length-room+1} more`));
+    b.onclick=()=>{picked=k;drawMonth()};return b}));
+  if(focus){const f=$('days').querySelector(`[data-day="${focus}"]`);if(f)f.focus()}
+  const d=new Date(picked+'T00:00'),list=by[picked]||[],box2=$('detail').firstElementChild;
+  box2.replaceChildren(make('b','',d.toLocaleDateString([],{weekday:'long',month:'long',day:'numeric'})),...list.map(x=>{const p=make('p');p.append(make('time','',x.time),(x.r?'Reminder: ':'')+x.text);return p}));
+  if(!list.length)box2.append(make('p','',monthData.note||'Nothing planned.'));
+  $('detail').querySelector('.act').onclick=()=>{box.value=`Schedule  on ${d.toLocaleDateString('en-US',{month:'short',day:'numeric'})} at 3pm`;box.focus();box.setSelectionRange(9,9)}}
+async function readMonth(){
+  if(!page.contains('cal'))return;
+  const ask=++monthAsk,y=shown.getFullYear(),m=shown.getMonth();
+  let got;try{got=await post('/month',{start:iso(new Date(y,m,-6)),end:iso(new Date(y,m+1,8))})}catch(e){got={events:[],note:'Bowie is not running.'}}
+  if(ask!==monthAsk)return; // a newer month was asked for meanwhile
+  monthData=got;drawMonth()}
+function turn(by){shown=by===0?new Date():new Date(shown.getFullYear(),shown.getMonth()+by,1);if(by===0)picked=iso(new Date());shown.setDate(1);monthData={events:[],note:''};drawMonth();readMonth()}
+$('prev').onclick=()=>turn(-1);$('nextm').onclick=()=>turn(1);$('today').onclick=()=>turn(0);
+function showCalendar(on){
+  page.toggle('cal',on);$('toggle').textContent=on?'Dashboard':'Calendar';
+  const home=document.querySelector('main'),typing=document.activeElement===box;
+  if(on){$('month').querySelector('h2').after($('talk'));$('foot').before($('ask'));$('foot').prepend($('message'))} // he comes along
+  else{home.prepend($('talk'),$('ask'));document.querySelector('.col').append($('message'))}
+  if(typing)box.focus();
+  if(on)turn(0)}
+$('toggle').onclick=()=>showCalendar(!page.contains('cal'));
+addEventListener('resize',()=>drawMonth());
+
+let stocks={list:[],note:''};
+async function readStocks(){
+  try{stocks=await post('/stocks')}catch(e){return}
+  for(const s of stocks.list)if(s.fresh&&Math.abs(s.change)>=5)notify('s'+s.symbol+new Date().toDateString(),`${s.symbol} is ${s.change<0?'down':'up'} ${Math.abs(s.change).toFixed(1)}% today`,false);
+  draw()}
+
 // ---------- notifications ----------
-const fired=new Set();let alerts=[];
+const fired=new Set();let alerts=[],justAsked=false;
 function drawAlerts(){
   const ul=$('alerts').querySelector('ul');
   ul.replaceChildren(...alerts.map(a=>{const li=make('li'),r=make('div','row'),x=make('button');
@@ -196,13 +309,15 @@ function watch(){
   const now=Date.now();
   for(const [w,t] of data.events){const left=new Date(w)-now;if(w.length>10&&left>0&&left<=6e5)notify('e'+w+t,`${t} starts in ${away(left)}`,true)}
   for(const r of data.reminders)if(r.due&&new Date(r.due)<=now)notify('r'+r.id+r.due,'Reminder: '+r.text,true);
+  for(const [w,t] of data.events){const left=new Date(w.length===10?w+'T23:59':w)-now;
+    if(left>6e5&&left<72*36e5&&/\b(due|exam|midterm|final|quiz|test|deadline)\b/i.test(t))notify('d'+w+t,`Heads up: ${t}, ${when(w)}`,false)}
   const level=parseInt($('p-battery').dataset.level);if(level<=20)notify('battery',`Battery is at ${level}%`,false);
   draw()}
 async function refresh(){
   try{data=await post('/status')}catch(e){data.calendar='Bowie is not running. Start him in Terminal.'}
   const keys=data.events.map(e=>e.join(' '));
-  if(known)data.events.forEach((e,i)=>{if(!known.has(keys[i]))notify('n'+keys[i],`Added: ${e[1]}`,false)});
-  known=new Set([...(known||[]),...keys]);watch()}
+  if(known&&justAsked)data.events.forEach((e,i)=>{if(!known.has(keys[i]))notify('n'+keys[i],`Added: ${e[1]}`,false)});
+  known=new Set([...(known||[]),...keys]);justAsked=false;watch();readMonth()}
 async function readPanels(){
   let p={};try{p=await post('/panels')}catch(e){}
   $('p-weather').textContent=p.weather||'';$('p-battery').textContent=p.battery?'Battery '+p.battery:'';$('p-battery').dataset.level=p.battery&&!/charging/.test(p.battery)?parseInt(p.battery):'';
@@ -355,7 +470,13 @@ function speak(t){
   u.onboundary=()=>{kick=.7+Math.random()*.3;beatIn=.16}; // lands on the start of each word
   u.onend=u.onerror=end;speechSynthesis.cancel();speechSynthesis.speak(u);
   setTimeout(end,4000+t.length*110)} // in case the browser never says it finished
+// The first time you call him in the morning, he briefs you without being asked.
+function morning(){
+  const n=new Date();if(!MAC||busy||n.getHours()<5||n.getHours()>11)return;
+  try{if(localStorage.getItem('bowie-briefed')===n.toDateString())return;localStorage.setItem('bowie-briefed',n.toDateString())}catch(e){return}
+  send('Brief me')}
 function called(words){wake();if(DISMISS.test(words))sleep();else if(words)send(words)}
+function greet(){if(isAwake()&&!busy&&!speaking)morning()}
 function stopVoice(){setVoice(false);stopMeter();ear.abort()}
 function startVoice(quiet){
   if(!Recognition){if(!quiet)add('Voice needs Google Chrome. You can still type.');return}
@@ -367,7 +488,7 @@ function startVoice(quiet){
     const on=isAwake();
     if(m||on){wake();heard=said;heardUntil=performance.now()+1800}
     if(!r.isFinal)return;
-    if(m)called(m[1].replace(/[.?!]$/,''));
+    if(m){const rest=m[1].replace(/[.?!]$/,'');called(rest);if(!rest)greet()}
     else if(on)called(said)}; // no need to repeat his name while he's on
   ear.onerror=e=>{
     const why={'not-allowed':'The microphone is blocked. Allow it in the address bar, then click the mic.','service-not-allowed':'This browser does not allow speech recognition. Try Google Chrome.','audio-capture':'No microphone found. Check your sound settings.',network:'Speech recognition needs an internet connection.'}[e.error];
@@ -376,7 +497,7 @@ function startVoice(quiet){
   setVoice(true);hear();startMeter();choice('1');
   if(!quiet){wake();add('I\'m listening. From now on, just say my name. Your browser may send audio to its speech service.')}}
 mic.onclick=()=>{if(listening){stopVoice();choice('0');sleep()}else startVoice()};
-$('power').onclick=()=>{if(isAwake())sleep();else if(!listening&&Recognition&&choice()!=='0')startVoice();else wake()};
+$('power').onclick=()=>{if(isAwake())sleep();else if(!listening&&Recognition&&choice()!=='0')startVoice();else{wake();greet()}};
 addEventListener('keydown',e=>{if(e.key==='Escape'&&isAwake())sleep()});
 // Start listening for his name by himself, unless the mic was switched off on purpose.
 (async()=>{try{if(!Recognition||choice()==='0')return;
@@ -390,6 +511,8 @@ function approve(question){
     $('yes').onclick=()=>end(true);$('no').onclick=()=>end(false)})}
 async function send(text){
   if(!text||busy)return;
+  const view=text.match(/^(?:show|open|close|hide)(?: me)?(?: my| the)? (?:full )?(calendar|month|dashboard)[.!]?$/i);
+  if(view){box.value='';wake();showCalendar(!/^(close|hide)/i.test(text)&&!/dashboard/i.test(view[1]));play('done');return}
   silenced=false;busy=true;box.value='';add(text,'you');play('think');
   let asking=false,reply='';
   const timer=setInterval(async()=>{
@@ -399,17 +522,17 @@ async function send(text){
   try{reply=(await post('/chat',{said:text})).reply;add(reply);play('done');mention(reply)}
   catch(e){add('Something went wrong. Reload the page and try again.')}
   clearInterval(timer);$('ask').style.display='none';
-  busy=false;if(reply)speak(reply);hear();refresh()}
+  busy=false;if(reply)speak(reply);hear();justAsked=true;refresh();readStocks()}
 document.querySelector('form').onsubmit=e=>{e.preventDefault();
   const t=box.value.trim(),m=t.match(TYPED);
-  if(m||DISMISS.test(t)){box.value='';called(m?m[1]:t)}else send(t)};
-document.querySelectorAll('#quick button').forEach(b=>b.onclick=()=>{
+  if(m||DISMISS.test(t)){box.value='';called(m?m[1]:t);if(m&&!m[1])greet()}else send(t)};
+document.querySelectorAll('#quick button,#stocks h2 button').forEach(b=>b.onclick=()=>{
   if(b.dataset.say)send(b.dataset.say);else{box.value=b.dataset.type;box.focus()}});
 
 const h=new Date().getHours();
 add(h<12?'Good morning.':h<18?'Good afternoon.':'Good evening.');
 drawAlerts();tick();setInterval(tick,1000);
-readPanels();setInterval(readPanels,10000);refresh();setInterval(refresh,60000);setInterval(watch,10000);
+readPanels();setInterval(readPanels,10000);refresh();setInterval(refresh,60000);setInterval(watch,10000);readStocks();setInterval(readStocks,60000);
 requestAnimationFrame(frame);
 </script>
 </body>
